@@ -59,7 +59,12 @@ export default function GoldShowcase() {
         gsap.to(".gold-progress", {
           scaleX: 1,
           ease: "none",
-          scrollTrigger: { trigger: section.current, start: "top top", end: () => `+=${distance()}`, scrub: true },
+          scrollTrigger: {
+            trigger: section.current,
+            start: "top top",
+            end: () => `+=${distance()}`,
+            scrub: true,
+          },
         });
       });
     },
@@ -67,24 +72,30 @@ export default function GoldShowcase() {
   );
 
   return (
-    <section id="gold" ref={section} className="relative overflow-hidden bg-ink text-ivory lg:h-dvh">
+    <section
+      id="gold"
+      ref={section}
+      className="bg-ink text-ivory relative overflow-hidden lg:h-dvh"
+    >
       <div
         ref={track}
-        className="flex h-full snap-x snap-mandatory items-center gap-6 overflow-x-auto px-5 py-24 [scrollbar-width:none] md:gap-10 md:px-10 lg:snap-none lg:overflow-visible lg:py-0"
+        className="flex h-full snap-x snap-mandatory [scrollbar-width:none] items-center gap-6 overflow-x-auto px-5 py-24 md:gap-10 md:px-10 lg:snap-none lg:overflow-visible lg:py-0"
       >
         <div className="w-[80vw] shrink-0 snap-start sm:w-[60vw] lg:w-[34vw] lg:pr-8">
           <p className="eyebrow text-gold-soft">22K Yellow Gold</p>
-          <h2 className="mt-5 font-display text-5xl leading-[0.95] font-light md:text-7xl">
+          <h2 className="font-display mt-5 text-5xl leading-[0.95] font-light md:text-7xl">
             The heritage <em className="text-gold-soft">edit</em>
           </h2>
-          <p className="mt-6 max-w-sm text-ivory/65">
-            Five necklaces in 22K yellow gold, made for weddings, festivals and the family occasions that call for
-            something to pass down.
+          <p className="text-ivory/65 mt-6 max-w-sm">
+            Five necklaces in 22K yellow gold, made for weddings, festivals and the family occasions
+            that call for something to pass down.
           </p>
-          <p className="mt-10 hidden items-center gap-3 text-xs tracking-[0.3em] text-ivory/50 uppercase lg:flex">
-            Scroll <span className="h-px w-16 bg-ivory/30" />
+          <p className="text-ivory/50 mt-10 hidden items-center gap-3 text-xs tracking-[0.3em] uppercase lg:flex">
+            Scroll <span className="bg-ivory/30 h-px w-16" />
           </p>
-          <p className="mt-10 text-xs tracking-[0.3em] text-ivory/50 uppercase lg:hidden">Swipe →</p>
+          <p className="text-ivory/50 mt-10 text-xs tracking-[0.3em] uppercase lg:hidden">
+            Swipe →
+          </p>
         </div>
 
         {gold.map((p, i) => (
@@ -92,7 +103,7 @@ export default function GoldShowcase() {
             key={p.code}
             className={`gold-card group w-[75vw] shrink-0 snap-start sm:w-[45vw] lg:w-[26vw] ${i % 2 ? "lg:translate-y-12" : "lg:-translate-y-8"}`}
           >
-            <div className="relative aspect-[3/4] overflow-hidden bg-ink-soft">
+            <div className="bg-ink-soft relative aspect-[3/4] overflow-hidden">
               <Image
                 src={p.image}
                 alt={`${p.name} ${p.code} in ${p.metal}`}
@@ -104,16 +115,16 @@ export default function GoldShowcase() {
             </div>
             <div className="mt-5 flex items-start justify-between gap-4">
               <div>
-                <p className="text-[0.68rem] tracking-[0.3em] text-gold-soft uppercase">{p.code}</p>
-                <h3 className="mt-1 font-display text-2xl">{p.name}</h3>
-                <p className="text-sm text-ivory/55">{p.metal} · Price on Request</p>
+                <p className="text-gold-soft text-[0.68rem] tracking-[0.3em] uppercase">{p.code}</p>
+                <h3 className="font-display mt-1 text-2xl">{p.name}</h3>
+                <p className="text-ivory/55 text-sm">{p.metal} · Price on Request</p>
               </div>
               <a
                 href={whatsappLink(enquiryText(p.code, p.name))}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Enquire about ${p.code} on WhatsApp`}
-                className="grid size-11 shrink-0 place-items-center rounded-full border border-ivory/25 transition-colors hover:border-gold-soft hover:bg-gold-soft hover:text-ink"
+                className="border-ivory/25 hover:border-gold-soft hover:bg-gold-soft hover:text-ink grid size-11 shrink-0 place-items-center rounded-full border transition-colors"
               >
                 <WhatsAppIcon className="size-4" />
               </a>
@@ -123,8 +134,11 @@ export default function GoldShowcase() {
         <div className="w-1 shrink-0 lg:w-[8vw]" aria-hidden="true" />
       </div>
 
-      <div className="absolute inset-x-10 bottom-10 hidden h-px bg-ivory/15 lg:block" aria-hidden="true">
-        <div className="gold-progress h-full origin-left scale-x-0 bg-gold-soft" />
+      <div
+        className="bg-ivory/15 absolute inset-x-10 bottom-10 hidden h-px lg:block"
+        aria-hidden="true"
+      >
+        <div className="gold-progress bg-gold-soft h-full origin-left scale-x-0" />
       </div>
     </section>
   );

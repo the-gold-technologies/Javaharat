@@ -73,10 +73,9 @@ export default function Header() {
     sections.forEach((s) => io.observe(s));
     // clear the highlight while in the hero
     const top = document.getElementById("top");
-    const ioTop = new IntersectionObserver(
-      ([e]) => e.isIntersecting && setCurrent(null),
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
+    const ioTop = new IntersectionObserver(([e]) => e.isIntersecting && setCurrent(null), {
+      rootMargin: "-45% 0px -50% 0px",
+    });
     if (top) ioTop.observe(top);
     return () => {
       io.disconnect();
@@ -103,7 +102,7 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,box-shadow,color] duration-500 ease-lux ${
+      className={`ease-lux fixed inset-x-0 top-0 z-50 transition-[transform,background-color,box-shadow,color] duration-500 ${
         hidden && !open && !mega ? "-translate-y-full" : "translate-y-0"
       } ${open || mega ? "bg-ivory shadow-[0_1px_0_rgb(22_17_14/0.08)]" : solid ? "bg-ivory/90 shadow-[0_1px_0_rgb(22_17_14/0.08)] backdrop-blur-md" : "bg-transparent"} ${light ? "text-ivory" : "text-ink"}`}
     >
@@ -124,19 +123,12 @@ export default function Header() {
           </span>
         </a>
 
-        <nav
-          aria-label="Main"
-          className="hidden items-center gap-6 lg:flex xl:gap-8"
-        >
+        <nav aria-label="Main" className="hidden items-center gap-6 lg:flex xl:gap-8">
           {links.map((l) => {
             const on = current === l.href;
             if (l.href === "#collections") {
               return (
-                <div
-                  key={l.href}
-                  onMouseEnter={openMega}
-                  onMouseLeave={closeMegaSoon}
-                >
+                <div key={l.href} onMouseEnter={openMega} onMouseLeave={closeMegaSoon}>
                   <button
                     type="button"
                     aria-expanded={mega}
@@ -154,7 +146,7 @@ export default function Header() {
                     <svg
                       viewBox="0 0 12 12"
                       aria-hidden="true"
-                      className={`size-2.5 transition-transform duration-500 ease-lux ${mega ? "rotate-180" : ""}`}
+                      className={`ease-lux size-2.5 transition-transform duration-500 ${mega ? "rotate-180" : ""}`}
                     >
                       <path
                         d="M2 4.5 6 8l4-3.5"
@@ -164,7 +156,7 @@ export default function Header() {
                       />
                     </svg>
                     <span
-                      className={`absolute -bottom-0.5 left-0 h-px w-full bg-gold transition-transform duration-500 ease-lux ${
+                      className={`bg-gold ease-lux absolute -bottom-0.5 left-0 h-px w-full transition-transform duration-500 ${
                         on || mega
                           ? "origin-left scale-x-100"
                           : "origin-right scale-x-0 group-hover:origin-left group-hover:scale-x-100"
@@ -175,7 +167,7 @@ export default function Header() {
                   {/* Collections dropdown (full width, anchored to the fixed header): list + one arched preview */}
                   <div
                     id="collections-menu"
-                    className={`absolute inset-x-0 top-full border-t border-ink/8 bg-ivory text-ink shadow-[0_30px_60px_-30px_rgb(22_17_14/0.35)] transition-[opacity,transform,visibility] duration-500 ease-lux ${
+                    className={`border-ink/8 bg-ivory text-ink ease-lux absolute inset-x-0 top-full border-t shadow-[0_30px_60px_-30px_rgb(22_17_14/0.35)] transition-[opacity,transform,visibility] duration-500 ${
                       mega
                         ? "visible translate-y-0 opacity-100"
                         : "invisible -translate-y-1.5 opacity-0"
@@ -188,10 +180,10 @@ export default function Header() {
                           href="#catalogue"
                           data-filter="all"
                           onClick={() => setMega(false)}
-                          className="group/all inline-flex items-center gap-2 text-[0.7rem] tracking-[0.2em] text-ink/70 uppercase transition-colors hover:text-ink"
+                          className="group/all text-ink/70 hover:text-ink inline-flex items-center gap-2 text-[0.7rem] tracking-[0.2em] uppercase transition-colors"
                         >
                           View all {products.length} pieces
-                          <ArrowIcon className="size-3.5 transition-transform duration-500 ease-lux group-hover/all:translate-x-1" />
+                          <ArrowIcon className="ease-lux size-3.5 transition-transform duration-500 group-hover/all:translate-x-1" />
                         </a>
                       </div>
 
@@ -199,11 +191,9 @@ export default function Header() {
                         {collections.map((c, i) => (
                           <li
                             key={c.id}
-                            className="transition-[opacity,transform] duration-700 ease-lux"
+                            className="ease-lux transition-[opacity,transform] duration-700"
                             style={{
-                              transitionDelay: mega
-                                ? `${60 + i * 70}ms`
-                                : "0ms",
+                              transitionDelay: mega ? `${60 + i * 70}ms` : "0ms",
                               opacity: mega ? 1 : 0,
                               transform: mega ? "none" : "translateY(10px)",
                             }}
@@ -212,7 +202,7 @@ export default function Header() {
                               href="#catalogue"
                               data-filter={c.id}
                               onClick={() => setMega(false)}
-                              className="group/tile relative block aspect-[5/4] overflow-hidden bg-sand"
+                              className="group/tile bg-sand relative block aspect-[5/4] overflow-hidden"
                             >
                               <Image
                                 src={c.cover}
@@ -220,22 +210,22 @@ export default function Header() {
                                 width={PHOTO.width}
                                 height={PHOTO.height}
                                 sizes="26rem"
-                                className="absolute inset-0 size-full object-cover object-[50%_58%] transition-transform duration-[1.2s] ease-lux group-hover/tile:scale-105"
+                                className="ease-lux absolute inset-0 size-full object-cover object-[50%_58%] transition-transform duration-[1.2s] group-hover/tile:scale-105"
                               />
                               <span
                                 aria-hidden="true"
-                                className="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/15 to-transparent"
+                                className="from-ink/80 via-ink/15 absolute inset-0 bg-linear-to-t to-transparent"
                               />
-                              <span className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3 text-ivory">
+                              <span className="text-ivory absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
                                 <span>
-                                  <span className="block font-display text-[1.7rem] leading-tight">
+                                  <span className="font-display block text-[1.7rem] leading-tight">
                                     {c.name}
                                   </span>
-                                  <span className="mt-0.5 block text-[0.64rem] tracking-[0.22em] text-gold-soft uppercase">
+                                  <span className="text-gold-soft mt-0.5 block text-[0.64rem] tracking-[0.22em] uppercase">
                                     {c.count} pieces · {c.metal}
                                   </span>
                                 </span>
-                                <ArrowIcon className="mb-1 size-4 shrink-0 -translate-x-1 opacity-0 transition-all duration-500 ease-lux group-hover/tile:translate-x-0 group-hover/tile:opacity-100" />
+                                <ArrowIcon className="ease-lux mb-1 size-4 shrink-0 -translate-x-1 opacity-0 transition-all duration-500 group-hover/tile:translate-x-0 group-hover/tile:opacity-100" />
                               </span>
                             </a>
                           </li>
@@ -255,7 +245,7 @@ export default function Header() {
               >
                 {l.label}
                 <span
-                  className={`absolute -bottom-0.5 left-0 h-px w-full bg-gold transition-transform duration-500 ease-lux ${
+                  className={`bg-gold ease-lux absolute -bottom-0.5 left-0 h-px w-full transition-transform duration-500 ${
                     on
                       ? "origin-left scale-x-100"
                       : "origin-right scale-x-0 group-hover:origin-left group-hover:scale-x-100"
@@ -300,7 +290,7 @@ export default function Header() {
       <nav
         id="mobile-nav"
         aria-label="Mobile"
-        className={`grid overflow-hidden transition-[grid-template-rows] duration-500 ease-lux lg:hidden ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+        className={`ease-lux grid overflow-hidden transition-[grid-template-rows] duration-500 lg:hidden ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
       >
         <div className="min-h-0">
           <ul className="grid gap-x-8 px-5 pb-6 sm:grid-cols-2 md:px-10">
@@ -311,16 +301,16 @@ export default function Header() {
                     type="button"
                     aria-expanded={mobileCols}
                     onClick={() => setMobileCols((v) => !v)}
-                    className="flex w-full items-baseline gap-4 border-b border-ink/10 py-3 text-left font-display text-2xl"
+                    className="border-ink/10 font-display flex w-full items-baseline gap-4 border-b py-3 text-left text-2xl"
                   >
-                    <span className="w-6 text-xs text-ink/40 italic">
+                    <span className="text-ink/40 w-6 text-xs italic">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     {l.label}
                     <svg
                       viewBox="0 0 12 12"
                       aria-hidden="true"
-                      className={`ml-auto size-3 self-center transition-transform duration-500 ease-lux ${mobileCols ? "rotate-180" : ""}`}
+                      className={`ease-lux ml-auto size-3 self-center transition-transform duration-500 ${mobileCols ? "rotate-180" : ""}`}
                     >
                       <path
                         d="M2 4.5 6 8l4-3.5"
@@ -331,7 +321,7 @@ export default function Header() {
                     </svg>
                   </button>
                   <div
-                    className={`grid transition-[grid-template-rows] duration-500 ease-lux ${mobileCols ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                    className={`ease-lux grid transition-[grid-template-rows] duration-500 ${mobileCols ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
                   >
                     <ul className="min-h-0 overflow-hidden">
                       {collections.map((c) => (
@@ -340,9 +330,9 @@ export default function Header() {
                             href="#catalogue"
                             data-filter={c.id}
                             onClick={() => setOpen(false)}
-                            className="flex items-center gap-4 border-b border-ink/10 py-3 pl-10"
+                            className="border-ink/10 flex items-center gap-4 border-b py-3 pl-10"
                           >
-                            <span className="relative size-12 shrink-0 overflow-hidden rounded-t-full bg-sand">
+                            <span className="bg-sand relative size-12 shrink-0 overflow-hidden rounded-t-full">
                               <Image
                                 src={c.cover}
                                 alt=""
@@ -353,14 +343,14 @@ export default function Header() {
                               />
                             </span>
                             <span className="flex-1">
-                              <span className="block font-display text-xl leading-tight">
+                              <span className="font-display block text-xl leading-tight">
                                 {c.name}
                               </span>
-                              <span className="block text-xs text-ink/55">
+                              <span className="text-ink/55 block text-xs">
                                 {c.count} pieces · {c.metal}
                               </span>
                             </span>
-                            <ArrowIcon className="size-4 text-ink/50" />
+                            <ArrowIcon className="text-ink/50 size-4" />
                           </a>
                         </li>
                       ))}
@@ -372,9 +362,9 @@ export default function Header() {
                   <a
                     href={l.href}
                     onClick={() => setOpen(false)}
-                    className={`flex items-baseline gap-4 border-b border-ink/10 py-3 font-display text-2xl ${current === l.href ? "text-gold-deep" : ""}`}
+                    className={`border-ink/10 font-display flex items-baseline gap-4 border-b py-3 text-2xl ${current === l.href ? "text-gold-deep" : ""}`}
                   >
-                    <span className="w-6 text-xs text-ink/40 italic">
+                    <span className="text-ink/40 w-6 text-xs italic">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     {l.label}
@@ -388,7 +378,7 @@ export default function Header() {
               href={whatsappLink(enquiryText())}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-sm text-ivory"
+              className="bg-ink text-ivory flex items-center justify-center gap-2 rounded-full py-3.5 text-sm"
             >
               <WhatsAppIcon className="size-4" />
               Enquire on WhatsApp

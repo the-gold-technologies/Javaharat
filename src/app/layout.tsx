@@ -26,7 +26,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: browser extensions (Grammarly, password managers…) inject
     // attributes on <html>/<body>, which React otherwise reports as a hydration issue.
-    <html lang="en" className={`${cormorant.variable} ${manrope.variable} antialiased`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${manrope.variable} antialiased`}
+      suppressHydrationWarning
+    >
       <body className="min-h-dvh" suppressHydrationWarning>
         <noscript>
           <style>{`[data-hero],[data-reveal]{opacity:1!important;transform:none!important}`}</style>

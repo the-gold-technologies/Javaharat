@@ -3,7 +3,14 @@
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, Flip, ScrollTrigger } from "@/lib/gsap";
-import { products, categories, formatPrice, PHOTO, type CategoryId, type Product } from "@/data/products";
+import {
+  products,
+  categories,
+  formatPrice,
+  PHOTO,
+  type CategoryId,
+  type Product,
+} from "@/data/products";
 import { whatsappLink, enquiryText } from "@/data/site";
 import { getLenis } from "@/lib/lenis";
 import { CloseIcon, WhatsAppIcon } from "./icons";
@@ -57,8 +64,14 @@ export default function Catalogue() {
       ease: "power3.inOut",
       absolute: true,
       nested: true,
-      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.6, delay: 0.15 }),
-      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.94, duration: 0.35, ease: "power2.in" }),
+      onEnter: (els) =>
+        gsap.fromTo(
+          els,
+          { opacity: 0, scale: 0.94 },
+          { opacity: 1, scale: 1, duration: 0.6, delay: 0.15 },
+        ),
+      onLeave: (els) =>
+        gsap.to(els, { opacity: 0, scale: 0.94, duration: 0.35, ease: "power2.in" }),
       // Release the height only once Flip has put the cards back in flow; releasing it
       // earlier leaves a frame where the grid is empty and the next section jumps up.
       onComplete: () => {
@@ -86,30 +99,42 @@ export default function Catalogue() {
       d.showModal();
       getLenis()?.stop();
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        gsap.fromTo(d, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" });
+        gsap.fromTo(
+          d,
+          { opacity: 0, y: 30 },
+          { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" },
+        );
       }
     } else if (!active && d.open) d.close();
     if (!active) getLenis()?.start();
   }, [active]);
 
   return (
-    <section id="catalogue" className="scroll-mt-16 bg-sand/60 py-24 md:py-36">
+    <section id="catalogue" className="bg-sand/60 scroll-mt-16 py-24 md:py-36">
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div data-reveal>
             <p className="eyebrow">The Catalogue</p>
-            <h2 className="mt-4 font-display text-5xl leading-none font-light md:text-7xl">
+            <h2 className="font-display mt-4 text-5xl leading-none font-light md:text-7xl">
               Every piece, <em className="text-gold">by code</em>
             </h2>
-            <p className="mt-5 max-w-md text-ink/65">
-              Note the code of a piece you love and send it to us on WhatsApp — we&apos;ll reply with price, weight and
-              availability.
+            <p className="text-ink/65 mt-5 max-w-md">
+              Note the code of a piece you love and send it to us on WhatsApp — we&apos;ll reply
+              with price, weight and availability.
             </p>
           </div>
 
-          <div role="group" aria-label="Filter by collection" data-reveal className="flex flex-wrap gap-2">
+          <div
+            role="group"
+            aria-label="Filter by collection"
+            data-reveal
+            className="flex flex-wrap gap-2"
+          >
             {filters.map((f) => {
-              const count = f.id === "all" ? products.length : products.filter((p) => p.category === f.id).length;
+              const count =
+                f.id === "all"
+                  ? products.length
+                  : products.filter((p) => p.category === f.id).length;
               const on = filter === f.id;
               return (
                 <button
@@ -128,7 +153,10 @@ export default function Catalogue() {
           </div>
         </div>
 
-        <ul ref={grid} className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-14 lg:grid-cols-4">
+        <ul
+          ref={grid}
+          className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-14 lg:grid-cols-4"
+        >
           {products.map((p) => {
             const visible = filter === "all" || p.category === filter;
             return (
@@ -139,25 +167,27 @@ export default function Catalogue() {
                   className="group block w-full text-left"
                   aria-label={`View ${p.name}, code ${p.code}`}
                 >
-                  <div className="relative aspect-[3/4] overflow-hidden bg-sand">
+                  <div className="bg-sand relative aspect-[3/4] overflow-hidden">
                     <Image
                       src={p.image}
                       alt=""
                       width={PHOTO.width}
                       height={PHOTO.height}
                       sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-                      className="absolute inset-0 size-full object-cover transition-transform duration-[1.2s] ease-lux group-hover:scale-[1.06]"
+                      className="ease-lux absolute inset-0 size-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.06]"
                     />
-                    <span className="absolute top-3 left-3 bg-ivory/90 px-2 py-1 text-[0.62rem] tracking-[0.2em] uppercase backdrop-blur-sm">
+                    <span className="bg-ivory/90 absolute top-3 left-3 px-2 py-1 text-[0.62rem] tracking-[0.2em] uppercase backdrop-blur-sm">
                       {p.code}
                     </span>
-                    <span className="absolute inset-x-3 bottom-3 translate-y-3 cursor-pointer bg-ink/85 py-2.5 text-center text-xs tracking-[0.2em] text-ivory uppercase opacity-0 transition-all duration-500 ease-lux group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                    <span className="bg-ink/85 text-ivory ease-lux absolute inset-x-3 bottom-3 translate-y-3 cursor-pointer py-2.5 text-center text-xs tracking-[0.2em] uppercase opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                       Quick view
                     </span>
                   </div>
-                  <h3 className="mt-4 font-display text-xl leading-tight md:text-2xl">{p.name}</h3>
-                  <p className="mt-1 text-xs text-stone md:text-sm">{p.metal}</p>
-                  <p className="mt-2 text-xs tracking-[0.15em] text-gold uppercase">{formatPrice(p.price)}</p>
+                  <h3 className="font-display mt-4 text-xl leading-tight md:text-2xl">{p.name}</h3>
+                  <p className="text-stone mt-1 text-xs md:text-sm">{p.metal}</p>
+                  <p className="text-gold mt-2 text-xs tracking-[0.15em] uppercase">
+                    {formatPrice(p.price)}
+                  </p>
                 </button>
               </li>
             );
@@ -171,11 +201,11 @@ export default function Catalogue() {
         onClose={() => setActive(null)}
         onClick={(e) => e.target === e.currentTarget && setActive(null)}
         aria-label={active ? `${active.name} ${active.code}` : "Product"}
-        className="m-auto max-h-[92dvh] w-[min(64rem,94vw)] max-w-none overflow-auto bg-ivory p-0 text-ink"
+        className="bg-ivory text-ink m-auto max-h-[92dvh] w-[min(64rem,94vw)] max-w-none overflow-auto p-0"
       >
         {active && (
           <div className="grid md:grid-cols-2">
-            <div className="relative aspect-[3/4] bg-sand md:aspect-auto md:min-h-[36rem]">
+            <div className="bg-sand relative aspect-[3/4] md:aspect-auto md:min-h-[36rem]">
               <Image
                 src={active.image}
                 alt={`${active.name} ${active.code} in ${active.metal}`}
@@ -190,13 +220,15 @@ export default function Catalogue() {
                 type="button"
                 onClick={() => setActive(null)}
                 aria-label="Close"
-                className="absolute top-4 right-4 grid size-10 place-items-center rounded-full transition-colors hover:bg-sand"
+                className="hover:bg-sand absolute top-4 right-4 grid size-10 place-items-center rounded-full transition-colors"
               >
                 <CloseIcon className="size-5" />
               </button>
               <p className="eyebrow">{categories.find((c) => c.id === active.category)?.name}</p>
-              <h3 className="mt-4 font-display text-4xl leading-tight font-light md:text-5xl">{active.name}</h3>
-              <dl className="mt-8 divide-y divide-ink/10 border-y border-ink/10 text-sm">
+              <h3 className="font-display mt-4 text-4xl leading-tight font-light md:text-5xl">
+                {active.name}
+              </h3>
+              <dl className="divide-ink/10 border-ink/10 mt-8 divide-y border-y text-sm">
                 {[
                   ["Product code", active.code],
                   ["Metal & purity", active.metal],
@@ -208,15 +240,15 @@ export default function Catalogue() {
                   </div>
                 ))}
               </dl>
-              <p className="mt-6 text-sm leading-relaxed text-ink/65">
-                Send us this code on WhatsApp for the current price, gross weight and availability, or to arrange a
-                viewing.
+              <p className="text-ink/65 mt-6 text-sm leading-relaxed">
+                Send us this code on WhatsApp for the current price, gross weight and availability,
+                or to arrange a viewing.
               </p>
               <a
                 href={whatsappLink(enquiryText(active.code, active.name))}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto inline-flex items-center justify-center gap-3 bg-ink px-6 py-4 text-sm tracking-wide text-ivory transition-colors hover:bg-gold max-md:mt-8"
+                className="bg-ink text-ivory hover:bg-gold mt-auto inline-flex items-center justify-center gap-3 px-6 py-4 text-sm tracking-wide transition-colors max-md:mt-8"
               >
                 <WhatsAppIcon className="size-4" />
                 Enquire about {active.code}

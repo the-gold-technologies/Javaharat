@@ -46,7 +46,12 @@ export default function Wordmark({ text, className = "" }: { text: string; class
           opacity: 0,
           ease: "none",
           stagger: 0.06,
-          scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom bottom", scrub: 0.8 },
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top bottom",
+            end: "bottom bottom",
+            scrub: 0.8,
+          },
         });
       });
     },
@@ -54,10 +59,14 @@ export default function Wordmark({ text, className = "" }: { text: string; class
   );
 
   return (
-    <div ref={root} aria-hidden="true" className={`pointer-events-none overflow-hidden select-none ${className}`}>
+    <div
+      ref={root}
+      aria-hidden="true"
+      className={`pointer-events-none overflow-hidden select-none ${className}`}
+    >
       <p
         ref={line}
-        className="mx-auto flex w-max font-display text-[30vw] leading-[0.78] font-light tracking-[-0.03em] whitespace-nowrap"
+        className="font-display mx-auto flex w-max text-[30vw] leading-[0.78] font-light tracking-[-0.03em] whitespace-nowrap"
       >
         {letters.map((ch, i) => (
           <span

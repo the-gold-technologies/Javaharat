@@ -139,7 +139,9 @@ export default function Hero() {
       gsap.set(el.querySelector("[data-hero]"), { opacity: 1 });
 
       if (!window.matchMedia(MOTION_OK).matches) {
-        slideEls.forEach((s, i) => gsap.set(s, { autoAlpha: i === index ? 1 : 0, zIndex: i === index ? 2 : 0 }));
+        slideEls.forEach((s, i) =>
+          gsap.set(s, { autoAlpha: i === index ? 1 : 0, zIndex: i === index ? 2 : 0 }),
+        );
         return;
       }
 
@@ -164,14 +166,32 @@ export default function Hero() {
       } else {
         const out = slideEls[from];
         // outgoing: copy lifts away, photo eases back while fading
-        tl.to(out.querySelectorAll(".slide-line > span, .slide-fade"), { yPercent: -30, opacity: 0, duration: 0.9, ease: "power2.in", stagger: 0.04 }, 0)
-          .to(out.querySelector(".hero-img"), { scale: 1.06, duration: 2.6, ease: "power2.inOut" }, 0)
+        tl.to(
+          out.querySelectorAll(".slide-line > span, .slide-fade"),
+          { yPercent: -30, opacity: 0, duration: 0.9, ease: "power2.in", stagger: 0.04 },
+          0,
+        )
+          .to(
+            out.querySelector(".hero-img"),
+            { scale: 1.06, duration: 2.6, ease: "power2.inOut" },
+            0,
+          )
           .to(out, { autoAlpha: 0, duration: 2.2, ease: "power2.inOut", overwrite: "auto" }, 0.3)
           // incoming: cross-fades in from a soft zoom
-          .fromTo(next, { autoAlpha: Math.min(0.999, Number(gsap.getProperty(next, "opacity")) || 0) }, { autoAlpha: 1, duration: 2.2, ease: "power2.inOut", overwrite: "auto" }, 0.3);
+          .fromTo(
+            next,
+            { autoAlpha: Math.min(0.999, Number(gsap.getProperty(next, "opacity")) || 0) },
+            { autoAlpha: 1, duration: 2.2, ease: "power2.inOut", overwrite: "auto" },
+            0.3,
+          );
       }
       // slow push-in for the whole time the slide is on screen
-      tl.fromTo(img, { scale: 1.12 }, { scale: 1, duration: DURATION + 2.5, ease: "power1.out" }, first ? 0 : 0.3);
+      tl.fromTo(
+        img,
+        { scale: 1.12 },
+        { scale: 1, duration: DURATION + 2.5, ease: "power1.out" },
+        first ? 0 : 0.3,
+      );
       tl.fromTo(
         copy,
         { yPercent: 100, opacity: 0 },
@@ -204,7 +224,7 @@ export default function Hero() {
       aria-roledescription="carousel"
       aria-label="Featured collections"
       onKeyDown={onKey}
-      className="relative h-[92svh] min-h-[36rem] overflow-hidden bg-ink text-ivory md:h-svh"
+      className="bg-ink text-ivory relative h-[92svh] min-h-[36rem] overflow-hidden md:h-svh"
     >
       <div data-hero className="absolute inset-0">
         {slides.map((s, i) => {
@@ -220,7 +240,7 @@ export default function Hero() {
               aria-label={`${i + 1} of ${slides.length}: ${s.label}`}
               aria-hidden={!active}
               inert={!active}
-              className="hero-slide absolute inset-0 overflow-hidden [backface-visibility:hidden] will-change-[opacity]"
+              className="hero-slide absolute inset-0 overflow-hidden will-change-[opacity] [backface-visibility:hidden]"
               style={{ backgroundColor: `rgb(${s.tone})` }}
             >
               {/* ambient backdrop: same photo, blurred, over the slide's own tone */}
@@ -247,52 +267,78 @@ export default function Hero() {
                 />
               </div>
               {/* legibility washes */}
-              <span aria-hidden="true" className="absolute inset-0 max-md:hidden" style={{ background: `linear-gradient(to right, rgb(${s.tone} / 0.7) 0%, rgb(${s.tone} / 0.25) 50%, transparent 100%)` }} />
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/4 md:hidden" style={{ background: `linear-gradient(to top, rgb(${s.tone} / 0.96), rgb(${s.tone} / 0.55) 45%, transparent)` }} />
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-1/3 md:block" style={{ background: `linear-gradient(to top, rgb(${s.tone} / 0.6), rgb(${s.tone} / 0.1) 50%, transparent)` }} />
-              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(to bottom, rgb(${s.tone} / 0.5), transparent)` }} />
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 max-md:hidden"
+                style={{
+                  background: `linear-gradient(to right, rgb(${s.tone} / 0.7) 0%, rgb(${s.tone} / 0.25) 50%, transparent 100%)`,
+                }}
+              />
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-3/4 md:hidden"
+                style={{
+                  background: `linear-gradient(to top, rgb(${s.tone} / 0.96), rgb(${s.tone} / 0.55) 45%, transparent)`,
+                }}
+              />
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 hidden h-1/3 md:block"
+                style={{
+                  background: `linear-gradient(to top, rgb(${s.tone} / 0.6), rgb(${s.tone} / 0.1) 50%, transparent)`,
+                }}
+              />
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-40"
+                style={{
+                  background: `linear-gradient(to bottom, rgb(${s.tone} / 0.5), transparent)`,
+                }}
+              />
 
               {/* copy */}
               <div className="relative mx-auto flex h-full max-w-7xl items-end px-5 pb-28 md:items-center md:px-10 md:pb-0">
                 <div className="max-w-xl">
-                  <p className="slide-fade flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.32em] text-gold-soft uppercase">
-                    <span className="h-px w-8 bg-gold-soft" aria-hidden="true" />
+                  <p className="slide-fade text-gold-soft flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.32em] uppercase">
+                    <span className="bg-gold-soft h-px w-8" aria-hidden="true" />
                     {s.eyebrow}
                   </p>
                   {i === 0 ? (
-                    <h1 className="mt-4 font-display text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.92] font-light tracking-[-0.01em]">
+                    <h1 className="font-display mt-4 text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.92] font-light tracking-[-0.01em]">
                       <span className="slide-line block overflow-hidden pb-[0.08em]">
                         <span className="block">{s.lines[0]}</span>
                       </span>
                       <span className="slide-line block overflow-hidden pb-[0.08em]">
-                        <span className="block text-gold-soft italic">{s.lines[1]}</span>
+                        <span className="text-gold-soft block italic">{s.lines[1]}</span>
                       </span>
                     </h1>
                   ) : (
-                    <h2 className="mt-4 font-display text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.92] font-light tracking-[-0.01em]">
+                    <h2 className="font-display mt-4 text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.92] font-light tracking-[-0.01em]">
                       <span className="slide-line block overflow-hidden pb-[0.08em]">
                         <span className="block">{s.lines[0]}</span>
                       </span>
                       <span className="slide-line block overflow-hidden pb-[0.08em]">
-                        <span className="block text-gold-soft italic">{s.lines[1]}</span>
+                        <span className="text-gold-soft block italic">{s.lines[1]}</span>
                       </span>
                     </h2>
                   )}
-                  <p className="slide-fade mt-5 hidden max-w-md text-[0.98rem] leading-relaxed text-ivory/80 sm:block md:text-[1.05rem]">{s.sub}</p>
+                  <p className="slide-fade text-ivory/80 mt-5 hidden max-w-md text-[0.98rem] leading-relaxed sm:block md:text-[1.05rem]">
+                    {s.sub}
+                  </p>
                   <div className="slide-fade mt-7 flex flex-wrap items-center gap-3 md:mt-8">
                     <a
                       href="#catalogue"
                       data-filter={s.filter ?? "all"}
-                      className="group inline-flex items-center gap-3 bg-ivory px-7 py-4 text-[0.72rem] font-medium tracking-[0.25em] text-ink uppercase transition-colors duration-300 hover:bg-gold-soft"
+                      className="group bg-ivory text-ink hover:bg-gold-soft inline-flex items-center gap-3 px-7 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
                     >
                       {s.cta}
-                      <ArrowIcon className="size-4 transition-transform duration-500 ease-lux group-hover:translate-x-1" />
+                      <ArrowIcon className="ease-lux size-4 transition-transform duration-500 group-hover:translate-x-1" />
                     </a>
                     <a
                       href={whatsappLink(p ? enquiryText(p.code, p.name) : enquiryText())}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 border border-ivory/40 px-6 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase backdrop-blur-sm transition-colors duration-300 hover:border-ivory hover:bg-ivory/10"
+                      className="border-ivory/40 hover:border-ivory hover:bg-ivory/10 inline-flex items-center gap-2 border px-6 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase backdrop-blur-sm transition-colors duration-300"
                     >
                       <WhatsAppIcon className="size-4" />
                       {p ? `Enquire · ${p.code}` : "Enquire"}
@@ -307,20 +353,26 @@ export default function Hero() {
 
       {/* Corner controls: counter + arrows */}
       <div className="absolute right-5 bottom-6 z-10 flex items-center gap-4 md:right-10 md:bottom-10">
-        <p className="font-display text-lg text-ivory/80 [font-variant-numeric:lining-nums_tabular-nums]" aria-live="polite">
-          <span className="relative inline-block overflow-hidden align-bottom text-ivory">
-            <span key={index} className="block motion-safe:animate-[countin_0.9s_cubic-bezier(0.22,1,0.36,1)_both]">
+        <p
+          className="font-display text-ivory/80 text-lg [font-variant-numeric:lining-nums_tabular-nums]"
+          aria-live="polite"
+        >
+          <span className="text-ivory relative inline-block overflow-hidden align-bottom">
+            <span
+              key={index}
+              className="block motion-safe:animate-[countin_0.9s_cubic-bezier(0.22,1,0.36,1)_both]"
+            >
               {String(index + 1).padStart(2, "0")}
             </span>
           </span>
-          <span className="mx-1.5 text-ivory/40">/</span>
+          <span className="text-ivory/40 mx-1.5">/</span>
           <span className="text-ivory/50">{String(slides.length).padStart(2, "0")}</span>
         </p>
         <button
           type="button"
           onClick={() => go(index - 1)}
           aria-label="Previous slide"
-          className="grid size-11 place-items-center rounded-full border border-ivory/35 backdrop-blur-sm transition-colors duration-300 hover:border-ivory hover:bg-ivory hover:text-ink md:size-12"
+          className="border-ivory/35 hover:border-ivory hover:bg-ivory hover:text-ink grid size-11 place-items-center rounded-full border backdrop-blur-sm transition-colors duration-300 md:size-12"
         >
           <ArrowIcon className="size-4 rotate-180" />
         </button>
@@ -328,7 +380,7 @@ export default function Hero() {
           type="button"
           onClick={() => go(index + 1)}
           aria-label="Next slide"
-          className="grid size-11 place-items-center rounded-full border border-ivory/35 backdrop-blur-sm transition-colors duration-300 hover:border-ivory hover:bg-ivory hover:text-ink md:size-12"
+          className="border-ivory/35 hover:border-ivory hover:bg-ivory hover:text-ink grid size-11 place-items-center rounded-full border backdrop-blur-sm transition-colors duration-300 md:size-12"
         >
           <ArrowIcon className="size-4" />
         </button>

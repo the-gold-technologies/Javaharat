@@ -19,20 +19,39 @@
 
   --animate-marquee: marquee 38s linear infinite;
   @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
   }
   @keyframes countin {
-    from { transform: translateY(100%); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
   }
   @keyframes swing {
-    0%, 100% { transform: rotate(-4deg); }
-    50% { transform: rotate(5deg); }
+    0%,
+    100% {
+      transform: rotate(-4deg);
+    }
+    50% {
+      transform: rotate(5deg);
+    }
   }
   @keyframes scrollcue {
-    0% { transform: translateY(-100%); }
-    100% { transform: translateY(200%); }
+    0% {
+      transform: translateY(-100%);
+    }
+    100% {
+      transform: translateY(200%);
+    }
   }
 }
 
@@ -68,12 +87,19 @@ body {
  * so reduced-motion users (and no-JS, via <noscript>) see content immediately.
  */
 @media (prefers-reduced-motion: no-preference) {
-  [data-hero] { opacity: 0; }
-  [data-reveal] { opacity: 0; transform: translateY(32px); }
+  [data-hero] {
+    opacity: 0;
+  }
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(32px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee { animation: none; }
+  .animate-marquee {
+    animation: none;
+  }
 }
 
 dialog::backdrop {

@@ -16,7 +16,14 @@ export default function ScrollEffects() {
         start: "top 88%",
         once: true,
         onEnter: (els) =>
-          gsap.to(els, { opacity: 1, y: 0, duration: 1.3, ease: "power3.out", stagger: 0.1, overwrite: true }),
+          gsap.to(els, {
+            opacity: 1,
+            y: 0,
+            duration: 1.3,
+            ease: "power3.out",
+            stagger: 0.1,
+            overwrite: true,
+          }),
       });
 
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
@@ -27,7 +34,12 @@ export default function ScrollEffects() {
           {
             yPercent: amount / 2,
             ease: "none",
-            scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true },
+            scrollTrigger: {
+              trigger: el.parentElement,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
+            },
           },
         );
       });
@@ -43,7 +55,8 @@ export default function ScrollEffects() {
     // that section — pinned sections add scroll distance after the browser has already
     // jumped there, so we re-scroll once ScrollTrigger has laid everything out.
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const nav = performance.getEntriesByType("navigation")[0] as
+      PerformanceNavigationTiming | undefined;
     const reloaded = nav?.type === "reload";
     if (reloaded && window.location.hash) {
       history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -54,7 +67,11 @@ export default function ScrollEffects() {
       const el = id ? document.getElementById(id) : null;
       const lenis = getLenis();
       if (lenis) lenis.scrollTo(el ?? 0, { immediate: true, force: true });
-      else window.scrollTo({ top: el ? el.getBoundingClientRect().top + window.scrollY : 0, behavior: "instant" });
+      else
+        window.scrollTo({
+          top: el ? el.getBoundingClientRect().top + window.scrollY : 0,
+          behavior: "instant",
+        });
     };
     scrollToStart();
     ScrollTrigger.addEventListener("refresh", scrollToStart);

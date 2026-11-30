@@ -36,21 +36,28 @@ export default function Faq() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="scroll-mt-16 border-t border-ink/10 bg-sand/60 py-24 md:py-32">
+    <section id="faq" className="border-ink/10 bg-sand/60 scroll-mt-16 border-t py-24 md:py-32">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 md:px-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <p data-reveal className="eyebrow">Questions</p>
-            <h2 data-reveal className="mt-4 font-display text-5xl leading-[0.95] font-light md:text-6xl">
+            <p data-reveal className="eyebrow">
+              Questions
+            </p>
+            <h2
+              data-reveal
+              className="font-display mt-4 text-5xl leading-[0.95] font-light md:text-6xl"
+            >
               Good to <em className="text-gold-deep">know</em>
             </h2>
-            <p data-reveal className="mt-5 max-w-xs text-ink/70">Can&apos;t find your answer? We&apos;re happy to help.</p>
+            <p data-reveal className="text-ink/70 mt-5 max-w-xs">
+              Can&apos;t find your answer? We&apos;re happy to help.
+            </p>
             <a
               data-reveal
               href={whatsappLink(enquiryText())}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-7 inline-flex items-center gap-2 rounded-full border border-ink/20 px-5 py-3 text-sm transition-colors hover:border-ink hover:bg-ink hover:text-ivory"
+              className="border-ink/20 hover:border-ink hover:bg-ink hover:text-ivory mt-7 inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm transition-colors"
             >
               <WhatsAppIcon className="size-4" />
               Ask us
@@ -59,11 +66,11 @@ export default function Faq() {
         </div>
 
         <div className="lg:col-span-7 lg:col-start-6">
-          <ul className="border-t border-ink/12">
+          <ul className="border-ink/12 border-t">
             {faqs.map((f, i) => {
               const isOpen = open === i;
               return (
-                <li key={f.q} data-reveal className="border-b border-ink/12">
+                <li key={f.q} data-reveal className="border-ink/12 border-b">
                   <h3>
                     <button
                       type="button"
@@ -88,7 +95,7 @@ export default function Faq() {
                       >
                         <span className="absolute h-px w-3.5 bg-current" />
                         <span
-                          className={`absolute h-3.5 w-px bg-current transition-transform duration-500 ease-lux ${isOpen ? "rotate-90 scale-y-0" : ""}`}
+                          className={`ease-lux absolute h-3.5 w-px bg-current transition-transform duration-500 ${isOpen ? "scale-y-0 rotate-90" : ""}`}
                         />
                       </span>
                     </button>
@@ -97,10 +104,12 @@ export default function Faq() {
                     id={`faq-a-${i}`}
                     role="region"
                     aria-labelledby={`faq-q-${i}`}
-                    className={`grid transition-[grid-template-rows] duration-500 ease-lux ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                    className={`ease-lux grid transition-[grid-template-rows] duration-500 ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
                   >
                     <div className="min-h-0 overflow-hidden">
-                      <p className={`max-w-2xl pb-7 leading-relaxed text-ink/70 transition-opacity duration-500 ${isOpen ? "opacity-100" : "opacity-0"}`}>
+                      <p
+                        className={`text-ink/70 max-w-2xl pb-7 leading-relaxed transition-opacity duration-500 ${isOpen ? "opacity-100" : "opacity-0"}`}
+                      >
                         {f.a}
                       </p>
                     </div>
