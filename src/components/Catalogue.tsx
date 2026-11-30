@@ -117,7 +117,7 @@ export default function Catalogue() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => choose(f.id)}
-                  className={`rounded-full border px-4 py-2 text-sm transition-colors duration-300 ${
+                  className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition-colors duration-300 ${
                     on ? "border-ink bg-ink text-ivory" : "border-ink/20 hover:border-ink"
                   }`}
                 >
