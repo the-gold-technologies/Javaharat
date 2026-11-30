@@ -1,171 +1,338 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
-import { heroImages, PHOTO, products } from "@/data/products";
-import { site, whatsappLink, enquiryText } from "@/data/site";
+import { PHOTO, products, type CategoryId } from "@/data/products";
+import { whatsappLink, enquiryText } from "@/data/site";
 import { ArrowIcon, WhatsAppIcon } from "./icons";
 
-const lines = ["Gold that", "remembers", "the occasion."];
-const featured = products.find((p) => heroImages.main.endsWith(`${p.code}.jpg`))!;
+/** Campaign slides. `focus` = object-position so the jewellery stays in frame on wide screens. */
+const slides: {
+  /** Product code from the sheet; omit for mood photos that have no code. */
+  code?: string;
+  /** For slides without a code: photo path in /public and its alt text. */
+  image?: string;
+  alt?: string;
+  label: string;
+  eyebrow: string;
+  lines: [string, string];
+  sub: string;
+  filter?: CategoryId;
+  cta: string;
+  focus: string;
+  /** Deep shade of the photo's own edge colour, "r g b" — tints the text side so it blends. */
+  tone: string;
+}[] = [
+  {
+    code: "HNS597",
+    label: "Rose Gold",
+    eyebrow: "14K Rose Gold Necklaces",
+    lines: ["Rose gold,", "worn your way"],
+    sub: "Stone-set necklaces with a soft blush finish — for evenings, gatherings and everything between.",
+    filter: "rose-necklaces",
+    cta: "Shop rose gold",
+    focus: "md:object-[50%_45%]",
+    tone: "22 17 14", // original deep ink — the reference blend
+  },
+  {
+    image: "/hero/festive-gold.jpg",
+    alt: "Model in warm light wearing a gold choker necklace and earrings",
+    label: "Festive",
+    eyebrow: "Festive Gold",
+    lines: ["Warm light,", "golden hour"],
+    sub: "Chokers and necklaces with the glow that festivals and family celebrations call for.",
+    filter: "gold-necklaces",
+    cta: "Shop gold necklaces",
+    focus: "md:object-[50%_50%]",
+    tone: "28 15 11",
+  },
+  {
+    code: "SRCH2688",
+    label: "22K Heritage",
+    eyebrow: "22K Yellow Gold",
+    lines: ["Heritage,", "made in 22K"],
+    sub: "Rich yellow-gold necklaces made for weddings, festivals and the pieces you pass down.",
+    filter: "gold-necklaces",
+    cta: "Shop 22K gold",
+    focus: "md:object-[50%_50%]",
+    tone: "38 18 12", // deep rust — from terracotta backdrop
+  },
+  {
+    image: "/hero/emerald.jpg",
+    alt: "Model wearing a green-stone necklace with matching earrings",
+    label: "Green Stones",
+    eyebrow: "Coloured-Stone Necklaces",
+    lines: ["Green that", "holds the light"],
+    sub: "Deep green stones in fine settings — made to be the first thing anyone notices.",
+    cta: "View catalogue",
+    focus: "md:object-[50%_45%]",
+    tone: "24 18 17",
+  },
+  {
+    code: "H-LR3445",
+    label: "Cocktail Rings",
+    eyebrow: "Cocktail Rings · 14K Rose Gold",
+    lines: ["One ring.", "Every eye."],
+    sub: "Statement rings designed to be noticed — from dual-finger designs to coloured-stone centrepieces.",
+    filter: "rings",
+    cta: "Shop rings",
+    focus: "md:object-[50%_50%]",
+    tone: "36 12 14", // deep crimson — from red lehenga
+  },
+  {
+    image: "/hero/ruby.jpg",
+    alt: "Model wearing a red-stone statement necklace",
+    label: "Red Stones",
+    eyebrow: "Statement Necklaces",
+    lines: ["A flash", "of crimson"],
+    sub: "Bold red stones set to frame the neckline — for evenings that deserve something more.",
+    cta: "View catalogue",
+    focus: "md:object-[50%_40%]",
+    tone: "26 18 16",
+  },
+  {
+    code: "DSET1985",
+    label: "Bridal",
+    eyebrow: "The Bridal Edit",
+    lines: ["For the day", "you'll remember"],
+    sub: "Necklaces chosen to complete the look — and to be kept long after the celebrations end.",
+    filter: "gold-necklaces",
+    cta: "Shop bridal",
+    focus: "md:object-[50%_55%]",
+    tone: "32 21 17", // deep cocoa — from warm skin tones
+  },
+  {
+    image: "/hero/choker.jpg",
+    alt: "Model wearing a red-stone choker with matching earrings",
+    label: "Chokers",
+    eyebrow: "Statement Chokers",
+    lines: ["Close to", "the heart"],
+    sub: "Chokers that sit right at the collarbone — layered stones, worn with confidence.",
+    cta: "View catalogue",
+    focus: "md:object-[50%_40%]",
+    tone: "30 24 27",
+  },
+];
+
+const DURATION = 9; // seconds per slide
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
+  const [index, setIndex] = useState(0);
+  const prev = useRef(0);
+  const timer = useRef<gsap.core.Tween | null>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
 
+  const go = useCallback((i: number) => setIndex((i + slides.length) % slides.length), []);
+
+  // Intro + cross-fade transition between slides
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        // Intro. [data-hero] blocks start hidden via CSS (no flash before JS);
-        // reveal them first, then animate their children.
-        const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-        tl.set("[data-hero]", { opacity: 1 })
-          .from(".hero-line > span", { yPercent: 115, duration: 1.4, stagger: 0.12 }, 0.2)
-          .from(".hero-arch", { clipPath: "inset(100% 0% 0% 0% round 999px 999px 0 0)", duration: 1.6, ease: "expo.inOut" }, 0)
-          .from(".hero-arch img", { scale: 1.35, duration: 2.2 }, 0.3)
-          .from(".hero-outline", { opacity: 0, scale: 0.94, duration: 1.4 }, 0.6)
-          .from(".hero-inset", { clipPath: "inset(0% 0% 100% 0%)", duration: 1.3, ease: "expo.inOut" }, 0.8)
-          .from(".hero-badge", { scale: 0, rotate: -90, duration: 1.2, ease: "back.out(1.6)" }, 1.1)
-          .from(".hero-tag", { x: 40, opacity: 0, duration: 1 }, 1.2)
-          .from(".hero-fade", { y: 24, opacity: 0, duration: 1, stagger: 0.08 }, 0.8);
+      const el = root.current!;
+      const slideEls = el.querySelectorAll<HTMLElement>(".hero-slide");
+      const next = slideEls[index];
+      const from = prev.current;
+      const first = from === index; // initial mount
+      prev.current = index;
 
-        // Scroll parallax. Targets are wrappers WITHOUT [data-hero], and every
-        // tween is fromTo, so no start value is ever captured while hidden.
-        const st = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
-        gsap.fromTo(".hero-arch img", { yPercent: 0 }, { yPercent: 10, ease: "none", scrollTrigger: st });
-        gsap.fromTo(".hero-inset-wrap", { yPercent: 0 }, { yPercent: -35, ease: "none", scrollTrigger: st });
-        gsap.fromTo(".hero-copy-wrap", { yPercent: 0, opacity: 1 }, { yPercent: -14, opacity: 0.35, ease: "none", scrollTrigger: st });
+      gsap.set(el.querySelector("[data-hero]"), { opacity: 1 });
+
+      if (!window.matchMedia(MOTION_OK).matches) {
+        slideEls.forEach((s, i) => gsap.set(s, { autoAlpha: i === index ? 1 : 0, zIndex: i === index ? 2 : 0 }));
+        return;
+      }
+
+      const img = next.querySelector(".hero-img");
+      const copy = next.querySelectorAll(".slide-line > span, .slide-fade");
+
+      // Stop any in-flight transition where it is (no snapping), so two never fight over a slide
+      tlRef.current?.kill();
+      slideEls.forEach((s, i) => gsap.set(s, { zIndex: i === index ? 2 : i === from ? 1 : 0 }));
+      // A slide caught mid-transition by a quick click fades out from its current opacity
+      slideEls.forEach((s, i) => {
+        if (i !== index && i !== from && Number(gsap.getProperty(s, "opacity")) > 0) {
+          gsap.to(s, { autoAlpha: 0, duration: 1.2, ease: "power2.out", overwrite: true });
+        }
       });
+
+      const tl = gsap.timeline();
+      tlRef.current = tl;
+      if (first) {
+        slideEls.forEach((s, i) => gsap.set(s, { autoAlpha: i === index ? 1 : 0 }));
+        tl.fromTo(next, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, ease: "power2.out" }, 0);
+      } else {
+        const out = slideEls[from];
+        // outgoing: copy lifts away, photo eases back while fading
+        tl.to(out.querySelectorAll(".slide-line > span, .slide-fade"), { yPercent: -30, opacity: 0, duration: 0.9, ease: "power2.in", stagger: 0.04 }, 0)
+          .to(out.querySelector(".hero-img"), { scale: 1.06, duration: 2.6, ease: "power2.inOut" }, 0)
+          .to(out, { autoAlpha: 0, duration: 2.2, ease: "power2.inOut", overwrite: "auto" }, 0.3)
+          // incoming: cross-fades in from a soft zoom
+          .fromTo(next, { autoAlpha: Math.min(0.999, Number(gsap.getProperty(next, "opacity")) || 0) }, { autoAlpha: 1, duration: 2.2, ease: "power2.inOut", overwrite: "auto" }, 0.3);
+      }
+      // slow push-in for the whole time the slide is on screen
+      tl.fromTo(img, { scale: 1.12 }, { scale: 1, duration: DURATION + 2.5, ease: "power1.out" }, first ? 0 : 0.3);
+      tl.fromTo(
+        copy,
+        { yPercent: 100, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 1.6, ease: "expo.out", stagger: 0.12 },
+        first ? 0.6 : 1.2,
+      );
     },
-    { scope: root },
+    { scope: root, dependencies: [index] },
   );
 
+  // Autoplay: always on; restarts its countdown after manual navigation
+  useEffect(() => {
+    if (!window.matchMedia(MOTION_OK).matches) return;
+    timer.current?.kill();
+    timer.current = gsap.delayedCall(DURATION, () => go(index + 1));
+    return () => {
+      timer.current?.kill();
+    };
+  }, [index, go]);
+
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight") go(index + 1);
+    if (e.key === "ArrowLeft") go(index - 1);
+  };
+
   return (
-    <section id="top" ref={root} className="relative overflow-hidden pt-28 pb-24 lg:flex lg:min-h-dvh lg:items-center lg:pt-24 lg:pb-16">
-      {/* Background: warm glow + faint vertical guide lines */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-48 right-[-10%] size-200 rounded-full bg-[radial-gradient(closest-side,rgb(214_189_138/0.45),transparent)]" />
-        <div className="absolute bottom-[-30%] left-[-15%] size-160 rounded-full bg-[radial-gradient(closest-side,rgb(196_150_138/0.18),transparent)]" />
-      </div>
-
-      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-16 px-5 md:px-10 lg:grid-cols-12 lg:gap-8">
-        {/* Copy */}
-        <div className="hero-copy-wrap lg:col-span-6">
-          <div data-hero>
-            <p className="hero-fade flex items-center gap-3 text-[0.72rem] font-medium tracking-[0.32em] text-gold-deep uppercase">
-              <span className="h-px w-10 bg-gold" aria-hidden="true" />
-              {site.tagline}
-            </p>
-
-            <h1 className="mt-7 font-display text-[clamp(3.4rem,7.6vw,7.4rem)] leading-[0.9] font-normal tracking-[-0.015em] text-ink">
-              {lines.map((l, i) => (
-                <span key={l} className="hero-line block overflow-hidden pb-[0.1em]">
-                  <span className={`block ${i === 1 ? "pl-[0.6em] font-light text-gold-deep italic" : ""}`}>{l}</span>
-                </span>
-              ))}
-            </h1>
-
-            <p className="hero-fade mt-7 max-w-md text-[1.05rem] leading-relaxed text-ink/80">
-              Stone-set cocktail rings and necklaces in <strong className="font-semibold text-ink">14K rose gold</strong>,
-              and heritage necklaces in <strong className="font-semibold text-ink">22K yellow gold</strong> — for the
-              days you will want to remember.
-            </p>
-
-            <div className="hero-fade mt-10 flex flex-wrap items-center gap-3">
-              <a
-                href="#catalogue"
-                className="group inline-flex items-center gap-3 rounded-full bg-ink px-7 py-4 text-sm tracking-wide text-ivory shadow-lg shadow-ink/15 transition-colors hover:bg-gold-deep"
-              >
-                Explore the collection
-                <ArrowIcon className="size-4 transition-transform duration-500 ease-lux group-hover:translate-x-1" />
-              </a>
-              <a
-                href={whatsappLink(enquiryText())}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-ink/25 bg-ivory/60 px-6 py-4 text-sm tracking-wide text-ink backdrop-blur-sm transition-colors hover:border-ink"
-              >
-                <WhatsAppIcon className="size-4 text-[#1f9d55]" />
-                Enquire on WhatsApp
-              </a>
-            </div>
-
-            <dl className="hero-fade mt-14 flex max-w-md divide-x divide-ink/15 border-t border-ink/15 pt-6">
-              {[
-                [String(products.length), "Pieces"],
-                ["3", "Collections"],
-                ["2", "Gold tones"],
-              ].map(([n, l]) => (
-                <div key={l} className="flex flex-1 flex-col px-5 first:pl-0">
-                  <dt className="order-2 mt-1 text-[0.66rem] tracking-[0.25em] text-ink/60 uppercase">{l}</dt>
-                  <dd className="order-1 font-display text-3xl text-ink md:text-4xl">{n}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-
-        {/* Visual */}
-        <div className="relative mx-auto w-full max-w-[30rem] lg:col-span-6 lg:mr-0 lg:max-w-[33rem]" data-hero>
-          <div aria-hidden="true" className="hero-outline absolute -inset-4 rounded-t-full border border-gold/50" />
-          <div className="hero-arch relative aspect-4/5 overflow-hidden rounded-t-full bg-sand shadow-[0_40px_80px_-30px_rgb(22_17_14/0.35)]">
-            <Image
-              src={heroImages.main}
-              alt="Model wearing a stone-set rose-gold necklace with a green pendant"
-              width={PHOTO.width}
-              height={PHOTO.height}
-              priority
-              sizes="(min-width: 1024px) 33rem, 90vw"
-              className="absolute inset-x-0 top-[-12%] h-[116%] w-full object-cover object-[50%_30%]"
-            />
-          </div>
-
-          {/* Rotating badge */}
-          <div className="hero-badge absolute -top-6 -right-4 grid size-28 place-items-center rounded-full bg-ink text-gold-soft shadow-xl md:-right-8 md:size-32">
-            <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 size-full motion-safe:animate-[spin_24s_linear_infinite]">
-              <defs>
-                <path id="hero-badge-circle" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0" />
-              </defs>
-              <text className="fill-current text-[8.2px] tracking-[0.3em] uppercase">
-                <textPath href="#hero-badge-circle">Rose Gold · 22K Gold · Fine · </textPath>
-              </text>
-            </svg>
-            <span className="font-display text-3xl text-gold-soft italic">{site.name[0]}</span>
-          </div>
-
-          {/* Inset photo */}
-          <div className="hero-inset-wrap absolute -bottom-12 -left-4 w-[38%] max-w-52 md:-left-14">
-            <div className="hero-inset overflow-hidden border-[6px] border-ivory shadow-2xl shadow-ink/25">
+    <section
+      id="top"
+      ref={root}
+      aria-roledescription="carousel"
+      aria-label="Featured collections"
+      onKeyDown={onKey}
+      className="relative h-[92svh] min-h-[36rem] overflow-hidden bg-ink text-ivory md:h-svh"
+    >
+      <div data-hero className="absolute inset-0">
+        {slides.map((s, i) => {
+          const p = s.code ? products.find((x) => x.code === s.code) : undefined;
+          const src = s.image ?? p!.image;
+          const alt = s.alt ?? `${p!.name} ${p!.code}, ${p!.metal}`;
+          const active = i === index;
+          return (
+            <div
+              key={s.label}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${slides.length}: ${s.label}`}
+              aria-hidden={!active}
+              inert={!active}
+              className="hero-slide absolute inset-0 overflow-hidden [backface-visibility:hidden] will-change-[opacity]"
+              style={{ backgroundColor: `rgb(${s.tone})` }}
+            >
+              {/* ambient backdrop: same photo, blurred, over the slide's own tone */}
               <Image
-                src={heroImages.inset}
-                alt="Rose-gold necklace with green stones and matching earrings"
+                src={src}
+                alt=""
                 width={PHOTO.width}
                 height={PHOTO.height}
-                sizes="13rem"
-                className="aspect-3/4 w-full object-cover"
+                sizes="40vw"
+                loading="eager"
+                className="absolute inset-0 hidden size-full scale-125 transform-gpu object-cover blur-2xl brightness-[0.45] md:block"
               />
-            </div>
-          </div>
+              {/* sharp photo on the right, fading into the backdrop */}
+              <div className="absolute inset-x-0 top-0 h-[64%] overflow-hidden [mask-image:linear-gradient(to_bottom,black_65%,transparent)] md:inset-y-0 md:right-0 md:left-auto md:h-auto md:w-[62%] md:[mask-image:linear-gradient(to_right,transparent,black_28%)]">
+                <Image
+                  src={src}
+                  alt={alt}
+                  width={PHOTO.width}
+                  height={PHOTO.height}
+                  priority={i === 0}
+                  loading={i === 0 ? undefined : "eager"}
+                  sizes="(min-width: 768px) 62vw, 100vw"
+                  className={`hero-img absolute inset-0 size-full object-cover will-change-transform max-md:object-[50%_22%] ${s.focus}`}
+                />
+              </div>
+              {/* legibility washes */}
+              <span aria-hidden="true" className="absolute inset-0 max-md:hidden" style={{ background: `linear-gradient(to right, rgb(${s.tone} / 0.7) 0%, rgb(${s.tone} / 0.25) 50%, transparent 100%)` }} />
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/4 md:hidden" style={{ background: `linear-gradient(to top, rgb(${s.tone} / 0.96), rgb(${s.tone} / 0.55) 45%, transparent)` }} />
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-1/3 md:block" style={{ background: `linear-gradient(to top, rgb(${s.tone} / 0.6), rgb(${s.tone} / 0.1) 50%, transparent)` }} />
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(to bottom, rgb(${s.tone} / 0.5), transparent)` }} />
 
-          {/* Featured product tag */}
-          <a
-            href={whatsappLink(enquiryText(featured.code, featured.name))}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hero-tag group absolute right-3 bottom-8 flex items-center gap-4 rounded-full bg-ivory/85 py-2.5 pr-3 pl-5 shadow-xl shadow-ink/15 backdrop-blur-md md:-right-6"
-          >
-            <span className="leading-tight">
-              <span className="block text-[0.6rem] tracking-[0.25em] text-gold-deep uppercase">Featured · {featured.code}</span>
-              <span className="block font-display text-lg text-ink">{featured.name}</span>
-            </span>
-            <span className="grid size-9 place-items-center rounded-full bg-ink text-ivory transition-colors group-hover:bg-gold-deep">
-              <ArrowIcon className="size-4 -rotate-45" />
-            </span>
-          </a>
-        </div>
+              {/* copy */}
+              <div className="relative mx-auto flex h-full max-w-7xl items-end px-5 pb-28 md:items-center md:px-10 md:pb-0">
+                <div className="max-w-xl">
+                  <p className="slide-fade flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.32em] text-gold-soft uppercase">
+                    <span className="h-px w-8 bg-gold-soft" aria-hidden="true" />
+                    {s.eyebrow}
+                  </p>
+                  {i === 0 ? (
+                    <h1 className="mt-4 font-display text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.92] font-light tracking-[-0.01em]">
+                      <span className="slide-line block overflow-hidden pb-[0.08em]">
+                        <span className="block">{s.lines[0]}</span>
+                      </span>
+                      <span className="slide-line block overflow-hidden pb-[0.08em]">
+                        <span className="block text-gold-soft italic">{s.lines[1]}</span>
+                      </span>
+                    </h1>
+                  ) : (
+                    <h2 className="mt-4 font-display text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.92] font-light tracking-[-0.01em]">
+                      <span className="slide-line block overflow-hidden pb-[0.08em]">
+                        <span className="block">{s.lines[0]}</span>
+                      </span>
+                      <span className="slide-line block overflow-hidden pb-[0.08em]">
+                        <span className="block text-gold-soft italic">{s.lines[1]}</span>
+                      </span>
+                    </h2>
+                  )}
+                  <p className="slide-fade mt-5 hidden max-w-md text-[0.98rem] leading-relaxed text-ivory/80 sm:block md:text-[1.05rem]">{s.sub}</p>
+                  <div className="slide-fade mt-7 flex flex-wrap items-center gap-3 md:mt-8">
+                    <a
+                      href="#catalogue"
+                      data-filter={s.filter ?? "all"}
+                      className="group inline-flex items-center gap-3 bg-ivory px-7 py-4 text-[0.72rem] font-medium tracking-[0.25em] text-ink uppercase transition-colors duration-300 hover:bg-gold-soft"
+                    >
+                      {s.cta}
+                      <ArrowIcon className="size-4 transition-transform duration-500 ease-lux group-hover:translate-x-1" />
+                    </a>
+                    <a
+                      href={whatsappLink(p ? enquiryText(p.code, p.name) : enquiryText())}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 border border-ivory/40 px-6 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase backdrop-blur-sm transition-colors duration-300 hover:border-ivory hover:bg-ivory/10"
+                    >
+                      <WhatsAppIcon className="size-4" />
+                      {p ? `Enquire · ${p.code}` : "Enquire"}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
+      {/* Corner controls: counter + arrows */}
+      <div className="absolute right-5 bottom-6 z-10 flex items-center gap-4 md:right-10 md:bottom-10">
+        <p className="font-display text-lg text-ivory/80 [font-variant-numeric:lining-nums_tabular-nums]" aria-live="polite">
+          <span className="relative inline-block overflow-hidden align-bottom text-ivory">
+            <span key={index} className="block motion-safe:animate-[countin_0.9s_cubic-bezier(0.22,1,0.36,1)_both]">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+          </span>
+          <span className="mx-1.5 text-ivory/40">/</span>
+          <span className="text-ivory/50">{String(slides.length).padStart(2, "0")}</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => go(index - 1)}
+          aria-label="Previous slide"
+          className="grid size-11 place-items-center rounded-full border border-ivory/35 backdrop-blur-sm transition-colors duration-300 hover:border-ivory hover:bg-ivory hover:text-ink md:size-12"
+        >
+          <ArrowIcon className="size-4 rotate-180" />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(index + 1)}
+          aria-label="Next slide"
+          className="grid size-11 place-items-center rounded-full border border-ivory/35 backdrop-blur-sm transition-colors duration-300 hover:border-ivory hover:bg-ivory hover:text-ink md:size-12"
+        >
+          <ArrowIcon className="size-4" />
+        </button>
+      </div>
     </section>
   );
 }

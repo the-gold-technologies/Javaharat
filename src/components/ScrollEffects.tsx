@@ -38,28 +38,40 @@ export default function ScrollEffects() {
       return () => window.removeEventListener("load", refresh);
     });
 
-    // Pinned sections add scroll distance after the browser has already jumped to a
-    // URL hash (e.g. reloading on /#gold), which leaves the page at the wrong spot.
-    // Re-scroll to the target once ScrollTrigger has laid everything out.
-    const toHash = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
-      const el = id && document.getElementById(id);
-      if (!el) return;
-      const lenis = getLenis();
-      if (lenis) lenis.scrollTo(el, { immediate: true, force: true });
-      else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
-    };
-    if (window.location.hash) {
-      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-      ScrollTrigger.addEventListener("refresh", toHash);
-      const stop = () => ScrollTrigger.removeEventListener("refresh", toHash);
-      // Only for the initial load; user scrolling afterwards takes over.
-      const t = window.setTimeout(stop, 3000);
-      return () => {
-        window.clearTimeout(t);
-        stop();
-      };
+    // A reload always starts at the hero: drop any #section from the URL and ignore the
+    // browser's remembered scroll position. Opening a link like /#catalogue still lands on
+    // that section — pinned sections add scroll distance after the browser has already
+    // jumped there, so we re-scroll once ScrollTrigger has laid everything out.
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const reloaded = nav?.type === "reload";
+    if (reloaded && window.location.hash) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
     }
+
+    const scrollToStart = () => {
+      const id = reloaded ? "" : decodeURIComponent(window.location.hash.slice(1));
+      const el = id ? document.getElementById(id) : null;
+      const lenis = getLenis();
+      if (lenis) lenis.scrollTo(el ?? 0, { immediate: true, force: true });
+      else window.scrollTo({ top: el ? el.getBoundingClientRect().top + window.scrollY : 0, behavior: "instant" });
+    };
+    scrollToStart();
+    ScrollTrigger.addEventListener("refresh", scrollToStart);
+    const stop = () => ScrollTrigger.removeEventListener("refresh", scrollToStart);
+    // Only for the initial load; user scrolling afterwards takes over.
+    const t = window.setTimeout(stop, 3000);
+    const stopOnInput = () => stop();
+    window.addEventListener("wheel", stopOnInput, { once: true, passive: true });
+    window.addEventListener("pointerdown", stopOnInput, { once: true, passive: true });
+    window.addEventListener("keydown", stopOnInput, { once: true });
+    return () => {
+      window.clearTimeout(t);
+      stop();
+      window.removeEventListener("wheel", stopOnInput);
+      window.removeEventListener("pointerdown", stopOnInput);
+      window.removeEventListener("keydown", stopOnInput);
+    };
   });
 
   return null;

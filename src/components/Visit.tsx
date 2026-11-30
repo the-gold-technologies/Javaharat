@@ -71,7 +71,7 @@ export default function Visit() {
   ];
 
   return (
-    <section id="visit" ref={root} className="relative scroll-mt-16 overflow-hidden bg-ivory pt-20 pb-16 md:pt-24 md:pb-20">
+    <section id="visit" ref={root} className="relative scroll-mt-16 overflow-hidden border-t border-ink/10 bg-ivory pt-20 pb-16 md:pt-24 md:pb-20">
       <div className="relative mx-auto max-w-7xl px-5 md:px-10">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-10">
           {/* Copy + steps */}

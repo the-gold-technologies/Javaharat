@@ -5,6 +5,8 @@ import Collections from "@/components/Collections";
 import GoldShowcase from "@/components/GoldShowcase";
 import Story from "@/components/Story";
 import Catalogue from "@/components/Catalogue";
+import Care from "@/components/Care";
+import Faq from "@/components/Faq";
 import Visit from "@/components/Visit";
 import Footer from "@/components/Footer";
 import ScrollEffects from "@/components/ScrollEffects";
@@ -21,7 +23,9 @@ export default function Home() {
         <GoldShowcase />
         <Story />
         <Catalogue />
+        <Care />
         <Visit />
+        <Faq />
       </main>
       <Footer />
       <SmoothScroll />

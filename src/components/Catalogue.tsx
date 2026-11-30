@@ -20,6 +20,7 @@ export default function Catalogue() {
   const [active, setActive] = useState<Product | null>(null);
   const grid = useRef<HTMLUListElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
+  const prevHeight = useRef(0);
   const dialog = useRef<HTMLDialogElement>(null);
 
   const choose = (f: Filter) => {
@@ -27,6 +28,7 @@ export default function Catalogue() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (grid.current && !reduce) {
       flipState.current = Flip.getState(grid.current.querySelectorAll("[data-card]"));
+      prevHeight.current = grid.current.offsetHeight;
     }
     setFilter(f);
   };
@@ -34,15 +36,35 @@ export default function Catalogue() {
   // Animate between filter layouts
   useLayoutEffect(() => {
     const state = flipState.current;
-    if (!state) return;
+    const el = grid.current;
+    if (!state || !el) return;
     flipState.current = null;
+
+    // `absolute: true` takes the cards out of flow while they move, which would collapse
+    // the grid and pull the next section up underneath them. Hold the grid at its old
+    // height and tween it to the new one alongside the cards.
+    gsap.killTweensOf(el);
+    el.style.height = ""; // measure the natural height, even if a previous tween was cut short
+    const to = el.offsetHeight;
+    gsap.fromTo(
+      el,
+      { height: prevHeight.current },
+      { height: to, duration: 0.7, ease: "power3.inOut" },
+    );
+
     Flip.from(state, {
       duration: 0.7,
       ease: "power3.inOut",
       absolute: true,
       nested: true,
       onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.6, delay: 0.15 }),
-      onComplete: () => ScrollTrigger.refresh(),
+      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.94, duration: 0.35, ease: "power2.in" }),
+      // Release the height only once Flip has put the cards back in flow; releasing it
+      // earlier leaves a frame where the grid is empty and the next section jumps up.
+      onComplete: () => {
+        gsap.set(el, { clearProps: "height" });
+        ScrollTrigger.refresh();
+      },
     });
   }, [filter]);
 
@@ -129,7 +151,7 @@ export default function Catalogue() {
                     <span className="absolute top-3 left-3 bg-ivory/90 px-2 py-1 text-[0.62rem] tracking-[0.2em] uppercase backdrop-blur-sm">
                       {p.code}
                     </span>
-                    <span className="absolute inset-x-3 bottom-3 translate-y-3 bg-ink/85 py-2.5 text-center text-xs tracking-[0.2em] text-ivory uppercase opacity-0 transition-all duration-500 ease-lux group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                    <span className="absolute inset-x-3 bottom-3 translate-y-3 cursor-pointer bg-ink/85 py-2.5 text-center text-xs tracking-[0.2em] text-ivory uppercase opacity-0 transition-all duration-500 ease-lux group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                       Quick view
                     </span>
                   </div>

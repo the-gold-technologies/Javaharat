@@ -1,20 +1,36 @@
 import { categories } from "@/data/products";
 import { site, whatsappLink, enquiryText } from "@/data/site";
 import Wordmark from "./Wordmark";
-import { ArrowIcon, ArrowUpIcon, FacebookIcon, InstagramIcon, WhatsAppIcon, YoutubeIcon } from "./icons";
+import {
+  ArrowIcon,
+  ArrowUpIcon,
+  FacebookIcon,
+  InstagramIcon,
+  WhatsAppIcon,
+  YoutubeIcon,
+} from "./icons";
 
-const socialIcons = { instagram: InstagramIcon, facebook: FacebookIcon, youtube: YoutubeIcon } as const;
+const socialIcons = {
+  instagram: InstagramIcon,
+  facebook: FacebookIcon,
+  youtube: YoutubeIcon,
+} as const;
 
 const heading = "text-[0.65rem] tracking-[0.32em] text-gold-soft/70 uppercase";
 const link = "text-ivory/70 transition-colors hover:text-ivory";
 
 export default function Footer() {
-  const social = (Object.entries(site.social) as [keyof typeof socialIcons, string][]).filter(([, url]) => url);
+  const social = (
+    Object.entries(site.social) as [keyof typeof socialIcons, string][]
+  ).filter(([, url]) => url);
 
   return (
     <footer className="relative overflow-hidden bg-ink text-ivory">
       {/* top gold hairline */}
-      <div aria-hidden="true" className="h-px bg-linear-to-r from-transparent via-gold-soft/60 to-transparent" />
+      <div
+        aria-hidden="true"
+        className="h-px bg-linear-to-r from-transparent via-gold-soft/60 to-transparent"
+      />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 pt-20 md:px-10 md:pt-28">
         <div className="grid gap-16 lg:grid-cols-12">
@@ -58,7 +74,10 @@ export default function Footer() {
                 <p>{site.address}</p>
                 <p>{site.hours}</p>
                 <p>
-                  <a href={`tel:${site.phone.replace(/\s/g, "")}`} className={link}>
+                  <a
+                    href={`tel:${site.phone.replace(/\s/g, "")}`}
+                    className={link}
+                  >
                     {site.phone}
                   </a>
                 </p>
@@ -94,7 +113,10 @@ export default function Footer() {
           <p>
             © <Year /> {site.name} · {site.tagline} · All prices on request
           </p>
-          <a href="#top" className="group inline-flex items-center gap-2 tracking-[0.2em] uppercase transition-colors hover:text-ivory">
+          <a
+            href="#top"
+            className="group inline-flex items-center gap-2 tracking-[0.2em] uppercase transition-colors hover:text-ivory"
+          >
             Back to top
             <span className="grid size-8 place-items-center rounded-full border border-ivory/20 transition-colors group-hover:border-gold-soft group-hover:text-gold-soft">
               <ArrowUpIcon className="size-3.5" />
@@ -104,7 +126,10 @@ export default function Footer() {
       </div>
 
       {/* Full-width brand name as a light watermark behind the footer content */}
-      <Wordmark text={site.name} className="absolute inset-x-0 bottom-0 translate-y-[12%] opacity-[0.14]" />
+      <Wordmark
+        text={site.name}
+        className="absolute inset-x-0 bottom-0 translate-y-[12%] opacity-[0.14]"
+      />
     </footer>
   );
 }
