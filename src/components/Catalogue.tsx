@@ -1,0 +1,208 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { gsap, Flip, ScrollTrigger } from "@/lib/gsap";
+import { products, categories, formatPrice, PHOTO, type CategoryId, type Product } from "@/data/products";
+import { whatsappLink, enquiryText } from "@/data/site";
+import { getLenis } from "@/lib/lenis";
+import { CloseIcon, WhatsAppIcon } from "./icons";
+
+type Filter = "all" | CategoryId;
+
+const filters: { id: Filter; label: string }[] = [
+  { id: "all", label: "All" },
+  ...categories.map((c) => ({ id: c.id as Filter, label: c.name })),
+];
+
+export default function Catalogue() {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [active, setActive] = useState<Product | null>(null);
+  const grid = useRef<HTMLUListElement>(null);
+  const flipState = useRef<Flip.FlipState | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  const choose = (f: Filter) => {
+    if (f === filter) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (grid.current && !reduce) {
+      flipState.current = Flip.getState(grid.current.querySelectorAll("[data-card]"));
+    }
+    setFilter(f);
+  };
+
+  // Animate between filter layouts
+  useLayoutEffect(() => {
+    const state = flipState.current;
+    if (!state) return;
+    flipState.current = null;
+    Flip.from(state, {
+      duration: 0.7,
+      ease: "power3.inOut",
+      absolute: true,
+      nested: true,
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.6, delay: 0.15 }),
+      onComplete: () => ScrollTrigger.refresh(),
+    });
+  }, [filter]);
+
+  // Collection cards elsewhere on the page link here with data-filter
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>("[data-filter]");
+      if (a?.dataset.filter) choose(a.dataset.filter as Filter);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  });
+
+  // Product dialog
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (active && !d.open) {
+      d.showModal();
+      getLenis()?.stop();
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        gsap.fromTo(d, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" });
+      }
+    } else if (!active && d.open) d.close();
+    if (!active) getLenis()?.start();
+  }, [active]);
+
+  return (
+    <section id="catalogue" className="scroll-mt-16 bg-sand/60 py-24 md:py-36">
+      <div className="mx-auto max-w-7xl px-5 md:px-10">
+        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div data-reveal>
+            <p className="eyebrow">The Catalogue</p>
+            <h2 className="mt-4 font-display text-5xl leading-none font-light md:text-7xl">
+              Every piece, <em className="text-gold">by code</em>
+            </h2>
+            <p className="mt-5 max-w-md text-ink/65">
+              Note the code of a piece you love and send it to us on WhatsApp — we&apos;ll reply with price, weight and
+              availability.
+            </p>
+          </div>
+
+          <div role="group" aria-label="Filter by collection" data-reveal className="flex flex-wrap gap-2">
+            {filters.map((f) => {
+              const count = f.id === "all" ? products.length : products.filter((p) => p.category === f.id).length;
+              const on = filter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => choose(f.id)}
+                  className={`rounded-full border px-4 py-2 text-sm transition-colors duration-300 ${
+                    on ? "border-ink bg-ink text-ivory" : "border-ink/20 hover:border-ink"
+                  }`}
+                >
+                  {f.label} <span className={on ? "text-gold-soft" : "text-stone"}>{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <ul ref={grid} className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-14 lg:grid-cols-4">
+          {products.map((p) => {
+            const visible = filter === "all" || p.category === filter;
+            return (
+              <li key={p.code} data-card data-flip-id={p.code} className={visible ? "" : "hidden"}>
+                <button
+                  type="button"
+                  onClick={() => setActive(p)}
+                  className="group block w-full text-left"
+                  aria-label={`View ${p.name}, code ${p.code}`}
+                >
+                  <div className="relative aspect-[3/4] overflow-hidden bg-sand">
+                    <Image
+                      src={p.image}
+                      alt=""
+                      width={PHOTO.width}
+                      height={PHOTO.height}
+                      sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                      className="absolute inset-0 size-full object-cover transition-transform duration-[1.2s] ease-lux group-hover:scale-[1.06]"
+                    />
+                    <span className="absolute top-3 left-3 bg-ivory/90 px-2 py-1 text-[0.62rem] tracking-[0.2em] uppercase backdrop-blur-sm">
+                      {p.code}
+                    </span>
+                    <span className="absolute inset-x-3 bottom-3 translate-y-3 bg-ink/85 py-2.5 text-center text-xs tracking-[0.2em] text-ivory uppercase opacity-0 transition-all duration-500 ease-lux group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                      Quick view
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-xl leading-tight md:text-2xl">{p.name}</h3>
+                  <p className="mt-1 text-xs text-stone md:text-sm">{p.metal}</p>
+                  <p className="mt-2 text-xs tracking-[0.15em] text-gold uppercase">{formatPrice(p.price)}</p>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <dialog
+        ref={dialog}
+        data-lenis-prevent
+        onClose={() => setActive(null)}
+        onClick={(e) => e.target === e.currentTarget && setActive(null)}
+        aria-label={active ? `${active.name} ${active.code}` : "Product"}
+        className="m-auto max-h-[92dvh] w-[min(64rem,94vw)] max-w-none overflow-auto bg-ivory p-0 text-ink"
+      >
+        {active && (
+          <div className="grid md:grid-cols-2">
+            <div className="relative aspect-[3/4] bg-sand md:aspect-auto md:min-h-[36rem]">
+              <Image
+                src={active.image}
+                alt={`${active.name} ${active.code} in ${active.metal}`}
+                width={PHOTO.width}
+                height={PHOTO.height}
+                sizes="(min-width: 768px) 32rem, 94vw"
+                className="absolute inset-0 size-full object-cover"
+              />
+            </div>
+            <div className="relative flex flex-col p-8 md:p-12">
+              <button
+                type="button"
+                onClick={() => setActive(null)}
+                aria-label="Close"
+                className="absolute top-4 right-4 grid size-10 place-items-center rounded-full transition-colors hover:bg-sand"
+              >
+                <CloseIcon className="size-5" />
+              </button>
+              <p className="eyebrow">{categories.find((c) => c.id === active.category)?.name}</p>
+              <h3 className="mt-4 font-display text-4xl leading-tight font-light md:text-5xl">{active.name}</h3>
+              <dl className="mt-8 divide-y divide-ink/10 border-y border-ink/10 text-sm">
+                {[
+                  ["Product code", active.code],
+                  ["Metal & purity", active.metal],
+                  ["Price", formatPrice(active.price)],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between py-3.5">
+                    <dt className="text-stone">{k}</dt>
+                    <dd className="font-medium">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-6 text-sm leading-relaxed text-ink/65">
+                Send us this code on WhatsApp for the current price, gross weight and availability, or to arrange a
+                viewing.
+              </p>
+              <a
+                href={whatsappLink(enquiryText(active.code, active.name))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-auto inline-flex items-center justify-center gap-3 bg-ink px-6 py-4 text-sm tracking-wide text-ivory transition-colors hover:bg-gold max-md:mt-8"
+              >
+                <WhatsAppIcon className="size-4" />
+                Enquire about {active.code}
+              </a>
+            </div>
+          </div>
+        )}
+      </dialog>
+    </section>
+  );
+}

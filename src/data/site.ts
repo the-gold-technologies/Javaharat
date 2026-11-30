@@ -1,0 +1,31 @@
+/**
+ * Shop & Brand Details.
+ *
+ * TODO(client): The "Shop Details" tab of the data sheet was left empty.
+ * Every value below is a PLACEHOLDER — replace with the client's real details
+ * before going live. Fields marked (required) were required on the sheet.
+ */
+export const site = {
+  name: "Aurelle", // (required) Shop / Brand Name — placeholder
+  tagline: "Fine Jewellery",
+  established: "", // e.g. "1987" — hidden when empty
+  phone: "+91 00000 00000", // (required)
+  whatsapp: "910000000000", // (required) digits only, with country code
+  email: "hello@example.com",
+  address: "Shop address, Street, City — PIN", // (required)
+  mapsUrl: "https://maps.google.com", // (required) Google Maps link
+  hours: "Mon – Sat · 11:00 am – 8:00 pm · Sunday closed", // (required)
+  social: {
+    instagram: "#",
+    facebook: "#",
+    youtube: "#",
+  },
+};
+
+export const whatsappLink = (text: string) =>
+  `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
+
+export const enquiryText = (code?: string, name?: string) =>
+  code
+    ? `Hello ${site.name}, I'd like to know more about ${name} (${code}). Could you share the price and availability?`
+    : `Hello ${site.name}, I'd like to know more about your collection.`;
