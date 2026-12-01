@@ -1,5 +1,6 @@
-import { categories } from "@/data/products";
-import { site, whatsappLink, enquiryText } from "@/data/site";
+import Link from "next/link";
+import { categories, productsHref } from "@/data/products";
+import { site, footerNav, whatsappLink, enquiryText } from "@/data/site";
 import Wordmark from "./Wordmark";
 import {
   ArrowIcon,
@@ -54,15 +55,28 @@ export default function Footer() {
           </div>
 
           {/* Link columns */}
-          <div className="grid gap-12 sm:grid-cols-3 lg:col-span-6">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-12 md:grid-cols-4 lg:col-span-6">
+            <nav aria-label="Footer">
+              <p className={heading}>Explore</p>
+              <ul className="mt-5 space-y-3 text-sm">
+                {footerNav.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className={link}>
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
             <nav aria-label="Collections">
               <p className={heading}>Collections</p>
               <ul className="mt-5 space-y-3 text-sm">
                 {categories.map((c) => (
                   <li key={c.id}>
-                    <a href="#catalogue" data-filter={c.id} className={link}>
+                    <Link href={productsHref(c.id)} data-filter={c.id} className={link}>
                       {c.name}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

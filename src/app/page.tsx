@@ -22,7 +22,7 @@ export default function Home() {
         <Collections />
         <GoldShowcase />
         <Story />
-        <Catalogue />
+        <Catalogue perCategory={2} />
         <Care />
         <Visit />
         <Faq />

@@ -186,3 +186,14 @@ export const formatPrice = (p?: number) =>
         currency: "INR",
         maximumFractionDigits: 0,
       }).format(p);
+
+/** Link to the catalogue on the Products page, optionally pre-filtered by collection. */
+export const productsHref = (c?: CategoryId | "all") =>
+  c && c !== "all" ? `/products?c=${c}#catalogue` : "/products#catalogue";
+
+/** Pieces with the count and metal of each collection — used by menus and hero tiles. */
+export const collectionsWithCounts = categories.map((c) => ({
+  ...c,
+  count: products.filter((p) => p.category === c.id).length,
+  metal: products.find((p) => p.category === c.id)?.metal ?? "",
+}));

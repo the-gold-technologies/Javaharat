@@ -31,3 +31,19 @@ export const enquiryText = (code?: string, name?: string) =>
   code
     ? `Hello ${site.name}, I'd like to know more about ${name} (${code}). Could you share the price and availability?`
     : `Hello ${site.name}, I'd like to know more about your collection.`;
+
+/** Main navigation (header). Home is reached via the logo. */
+export const nav = [
+  { href: "/about", label: "About us" },
+  { href: "/#gold", label: "22K Gold" }, // section of the Home page
+  { href: "/products", label: "Products" },
+  { href: "/#guide", label: "Gold Guide" }, // section of the Home page
+  { href: "/contact", label: "Contact us" },
+] as const;
+
+/** Footer "Explore" links — the header's plus Home and FAQ. */
+export const footerNav = [
+  { href: "/", label: "Home" },
+  ...nav,
+  { href: "/#faq", label: "FAQ" },
+] as const;

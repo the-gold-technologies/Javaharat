@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRef } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { PHOTO, type CategoryId } from "@/data/products";
@@ -115,13 +116,19 @@ export default function Story() {
               <em className="text-gold-deep">22K</em> for tradition.
             </h2>
           </div>
-          <p
-            data-reveal
-            className="text-ink/65 max-w-sm text-[0.95rem] leading-relaxed lg:col-span-4 lg:col-start-9"
-          >
-            Karat measures how much of a piece is pure gold, out of 24 — here is what each one means
-            for what you wear.
-          </p>
+          <div data-reveal className="max-w-sm lg:col-span-4 lg:col-start-9">
+            <p className="text-ink/65 text-[0.95rem] leading-relaxed">
+              Karat measures how much of a piece is pure gold, out of 24 — here is what each one
+              means for what you wear.
+            </p>
+            <Link
+              href="/about"
+              className="group border-plum/25 hover:border-plum hover:bg-plum hover:text-ivory mt-5 inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm transition-colors duration-300"
+            >
+              About us
+              <ArrowIcon className="ease-lux size-4 transition-transform duration-500 group-hover:translate-x-1" />
+            </Link>
+          </div>
         </div>
 
         {/* Zig-zag rows */}

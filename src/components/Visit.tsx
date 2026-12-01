@@ -24,7 +24,7 @@ const tagged = products.find((p) => p.code === "DSET233")!;
 
 const tel = `tel:${site.phone.replace(/\s/g, "")}`;
 
-export default function Visit() {
+export default function Visit({ contactStrip = true }: { contactStrip?: boolean }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -206,6 +206,7 @@ export default function Visit() {
         </div>
 
         {/* Contact strip */}
+        {contactStrip && (
         <dl className="border-ink/10 bg-ink/10 relative mt-14 grid gap-px overflow-hidden rounded-sm border sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
           {info.map(({ icon: Icon, label, value, href, cta, external }) => (
             <div
@@ -237,6 +238,7 @@ export default function Visit() {
             </div>
           ))}
         </dl>
+        )}
       </div>
     </section>
   );

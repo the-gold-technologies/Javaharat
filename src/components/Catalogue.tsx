@@ -1,19 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { gsap, Flip, ScrollTrigger } from "@/lib/gsap";
 import {
   products,
   categories,
   formatPrice,
+  productsHref,
   PHOTO,
   type CategoryId,
   type Product,
 } from "@/data/products";
 import { whatsappLink, enquiryText } from "@/data/site";
 import { getLenis } from "@/lib/lenis";
-import { CloseIcon, WhatsAppIcon } from "./icons";
+import { ArrowIcon, CloseIcon, WhatsAppIcon } from "./icons";
 
 type Filter = "all" | CategoryId;
 
@@ -22,8 +24,23 @@ const filters: { id: Filter; label: string }[] = [
   ...categories.map((c) => ({ id: c.id as Filter, label: c.name })),
 ];
 
-export default function Catalogue() {
-  const [filter, setFilter] = useState<Filter>("all");
+const noSubscribe = () => () => {};
+const readUrlFilter = (): Filter | null => {
+  const c = new URLSearchParams(window.location.search).get("c");
+  return filters.find((f) => f.id === c)?.id ?? null;
+};
+
+export default function Catalogue({ perCategory }: { perCategory?: number }) {
+  const items =
+    perCategory != null
+      ? categories.flatMap((c) => products.filter((p) => p.category === c.id).slice(0, perCategory))
+      : products;
+
+  // Links from other pages arrive as /products?c=<collection>#catalogue — read once from the
+  // URL (null on the server, so the prerendered page shows everything), then the visitor's choice wins.
+  const fromUrl = useSyncExternalStore(noSubscribe, readUrlFilter, () => null);
+  const [chosen, setFilter] = useState<Filter | null>(null);
+  const filter: Filter = chosen ?? fromUrl ?? "all";
   const [active, setActive] = useState<Product | null>(null);
   const grid = useRef<HTMLUListElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
@@ -81,7 +98,7 @@ export default function Catalogue() {
     });
   }, [filter]);
 
-  // Collection cards elsewhere on the page link here with data-filter
+  // Collection links on the same page carry data-filter
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest<HTMLElement>("[data-filter]");
@@ -133,8 +150,8 @@ export default function Catalogue() {
             {filters.map((f) => {
               const count =
                 f.id === "all"
-                  ? products.length
-                  : products.filter((p) => p.category === f.id).length;
+                  ? items.length
+                  : items.filter((p) => p.category === f.id).length;
               const on = filter === f.id;
               return (
                 <button
@@ -162,7 +179,7 @@ export default function Catalogue() {
           ref={grid}
           className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-14 lg:grid-cols-4"
         >
-          {products.map((p) => {
+          {items.map((p) => {
             const visible = filter === "all" || p.category === filter;
             return (
               <li key={p.code} data-card data-flip-id={p.code} className={visible ? "" : "hidden"}>
@@ -198,6 +215,20 @@ export default function Catalogue() {
             );
           })}
         </ul>
+
+        {perCategory != null && items.length < products.length && (
+          <div data-reveal className="mt-14 flex justify-center">
+            <Link
+              href={filter === "all" ? "/products" : productsHref(filter)}
+              className="group bg-plum text-ivory hover:bg-gold inline-flex items-center gap-3 px-7 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
+            >
+              {filter === "all"
+                ? `View all ${products.length} pieces`
+                : `View all ${products.filter((p) => p.category === filter).length} ${categories.find((c) => c.id === filter)?.name ?? "pieces"}`}
+              <ArrowIcon className="ease-lux size-4 transition-transform duration-500 group-hover:translate-x-1" />
+            </Link>
+          </div>
+        )}
       </div>
 
       <dialog

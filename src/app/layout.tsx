@@ -17,7 +17,10 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: `${site.name} — ${site.tagline} | Rose Gold & 22K Gold Jewellery`,
+  title: {
+    default: `${site.name} — ${site.tagline} | Rose Gold & 22K Gold Jewellery`,
+    template: `%s | ${site.name} ${site.tagline}`,
+  },
   description:
     "Cocktail rings and necklaces in 14K rose gold, and heritage necklaces in 22K yellow gold. Enquire on WhatsApp for price and availability.",
 };
