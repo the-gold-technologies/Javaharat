@@ -57,7 +57,7 @@ export default function Faq() {
               href={whatsappLink(enquiryText())}
               target="_blank"
               rel="noopener noreferrer"
-              className="border-ink/20 hover:border-ink hover:bg-ink hover:text-ivory mt-7 inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm transition-colors"
+              className="border-plum/20 hover:border-plum hover:bg-plum hover:text-ivory mt-7 inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm transition-colors"
             >
               <WhatsAppIcon className="size-4" />
               Ask us

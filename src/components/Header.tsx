@@ -106,20 +106,25 @@ export default function Header() {
         hidden && !open && !mega ? "-translate-y-full" : "translate-y-0"
       } ${open || mega ? "bg-ivory shadow-[0_1px_0_rgb(22_17_14/0.08)]" : solid ? "bg-ivory/90 shadow-[0_1px_0_rgb(22_17_14/0.08)] backdrop-blur-md" : "bg-transparent"} ${light ? "text-ivory" : "text-ink"}`}
     >
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 md:px-10">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-2 md:px-10">
         <a
           href="#top"
           className="block shrink-0"
           aria-label={`${site.name} home`}
           onClick={() => setOpen(false)}
         >
+          {/* The client's final logo; next/image serves a resized copy. */}
           <Image
-            src="/logo.jpg"
+            // encodeURIComponent per segment: encodeURI leaves "&" (in "B&W") raw,
+            // which the image optimizer reads as a query separator → 404
+            src={`/${encodeURIComponent("Javaharat Final Logo Files")}/${encodeURIComponent(
+              light ? "Javaharat Logo.png" : "Javaharaat final logo B&W.png",
+            )}`}
             alt={`${site.name} — ${site.byline}`}
-            width={912}
-            height={935}
+            width={5024}
+            height={5134}
             priority
-            className="h-15 w-auto"
+            className={`h-[70px] w-auto ${light ? "drop-shadow-[0_1px_6px_rgb(0_0_0/0.45)]" : ""}`}
           />
         </a>
 
@@ -214,7 +219,7 @@ export default function Header() {
                               />
                               <span
                                 aria-hidden="true"
-                                className="from-plum/80 via-plum/15 absolute inset-0 bg-linear-to-t to-transparent"
+                                className="from-plum via-plum/45 absolute inset-0 bg-linear-to-t via-35% to-transparent to-70%"
                               />
                               <span className="text-ivory absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
                                 <span>

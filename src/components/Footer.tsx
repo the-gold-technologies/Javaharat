@@ -32,7 +32,7 @@ export default function Footer() {
         className="via-gold-soft/60 h-px bg-linear-to-r from-transparent to-transparent"
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-5 pt-20 md:px-10 md:pt-28">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 pt-14 md:px-10 md:pt-20">
         <div className="grid gap-16 lg:grid-cols-12">
           {/* Closing CTA */}
           <div className="lg:col-span-6">
@@ -106,7 +106,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="border-ivory/15 text-ivory/60 mt-24 flex flex-col-reverse items-start justify-between gap-6 border-t py-7 text-xs sm:flex-row sm:items-center md:mt-40">
+        <div className="border-ivory/15 text-ivory/60 mt-28 flex flex-col-reverse items-start justify-between gap-6 border-t py-7 text-xs sm:flex-row sm:items-center md:mt-48">
           <p>
             © <Year /> {site.name} · {site.tagline} · All prices on request
           </p>

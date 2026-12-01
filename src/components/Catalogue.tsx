@@ -142,11 +142,16 @@ export default function Catalogue() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => choose(f.id)}
-                  className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition-colors duration-300 ${
-                    on ? "border-ink bg-ink text-ivory" : "border-ink/20 hover:border-ink"
+                  className={`group cursor-pointer rounded-full border px-4 py-2 text-sm transition-colors duration-300 ${
+                    on
+                      ? "border-plum bg-plum text-ivory"
+                      : "border-plum/20 hover:border-plum hover:bg-plum hover:text-ivory"
                   }`}
                 >
-                  {f.label} <span className={on ? "text-gold-soft" : "text-stone"}>{count}</span>
+                  {f.label}{" "}
+                  <span className={on ? "text-gold-soft" : "text-stone group-hover:text-gold-soft"}>
+                    {count}
+                  </span>
                 </button>
               );
             })}
@@ -248,7 +253,7 @@ export default function Catalogue() {
                 href={whatsappLink(enquiryText(active.code, active.name))}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-ink text-ivory hover:bg-gold mt-auto inline-flex items-center justify-center gap-3 px-6 py-4 text-sm tracking-wide transition-colors max-md:mt-8"
+                className="bg-plum text-ivory hover:bg-gold mt-auto inline-flex items-center justify-center gap-3 px-6 py-4 text-sm tracking-wide transition-colors max-md:mt-8"
               >
                 <WhatsAppIcon className="size-4" />
                 Enquire about {active.code}

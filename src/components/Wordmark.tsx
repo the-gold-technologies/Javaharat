@@ -18,7 +18,7 @@ const LETTER_FIX: Record<string, CSSProperties> = {
   J: {
     transformOrigin: "0.16em 0.9515em",
     scale: "0.835",
-    translate: "0 -0.243em",
+    translate: "0 -0.173em",
     // close the gap the narrower J leaves before the next letter
     marginRight: "-0.163em",
   },

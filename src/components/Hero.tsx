@@ -305,19 +305,19 @@ export default function Hero() {
                   </p>
                   {i === 0 ? (
                     <h1 className="font-display mt-4 text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.92] font-light tracking-[-0.01em]">
-                      <span className="slide-line block overflow-hidden pb-[0.08em]">
+                      <span className="slide-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
                         <span className="block">{s.lines[0]}</span>
                       </span>
-                      <span className="slide-line block overflow-hidden pb-[0.08em]">
+                      <span className="slide-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
                         <span className="text-gold-soft block italic">{s.lines[1]}</span>
                       </span>
                     </h1>
                   ) : (
                     <h2 className="font-display mt-4 text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.92] font-light tracking-[-0.01em]">
-                      <span className="slide-line block overflow-hidden pb-[0.08em]">
+                      <span className="slide-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
                         <span className="block">{s.lines[0]}</span>
                       </span>
-                      <span className="slide-line block overflow-hidden pb-[0.08em]">
+                      <span className="slide-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
                         <span className="text-gold-soft block italic">{s.lines[1]}</span>
                       </span>
                     </h2>
