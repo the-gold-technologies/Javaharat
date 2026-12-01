@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import PageHero from "@/components/PageHero";
-import ContactPanel from "@/components/ContactPanel";
+import ContactPanel from "./components/ContactPanel";
 import Visit from "@/components/Visit";
 import Faq from "@/components/Faq";
 import { ArrowIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
@@ -34,7 +34,9 @@ export default function ContactPage() {
             <span className="text-gold-deep block text-[0.55rem] font-medium tracking-[0.28em] uppercase">
               Open
             </span>
-            <span className="font-display block max-w-[11rem] text-base leading-snug">{site.hours}</span>
+            <span className="font-display block max-w-[11rem] text-base leading-snug">
+              {site.hours}
+            </span>
           </>
         }
         actions={

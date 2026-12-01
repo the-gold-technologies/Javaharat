@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { products, PHOTO } from "@/data/products";
 import { whatsappLink, enquiryText } from "@/data/site";
-import { WhatsAppIcon } from "./icons";
+import { WhatsAppIcon } from "@/components/icons";
 
 const gold = products.filter((p) => p.category === "gold-necklaces");
 

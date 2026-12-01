@@ -149,9 +149,7 @@ export default function Catalogue({ perCategory }: { perCategory?: number }) {
           >
             {filters.map((f) => {
               const count =
-                f.id === "all"
-                  ? items.length
-                  : items.filter((p) => p.category === f.id).length;
+                f.id === "all" ? items.length : items.filter((p) => p.category === f.id).length;
               const on = filter === f.id;
               return (
                 <button

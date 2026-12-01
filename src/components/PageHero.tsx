@@ -30,7 +30,17 @@ type Props = {
  * Plum opening band shared by the inner pages (About, Products, Contact).
  * Dark like the home hero so the fixed header starts in its light state.
  */
-export default function PageHero({ crumb, eyebrow, title, sub, actions, image, inset, note, aside }: Props) {
+export default function PageHero({
+  crumb,
+  eyebrow,
+  title,
+  sub,
+  actions,
+  image,
+  inset,
+  note,
+  aside,
+}: Props) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -52,7 +62,8 @@ export default function PageHero({ crumb, eyebrow, title, sub, actions, image, i
         if (has(".ph-ring")) tl.from(".ph-ring", { opacity: 0, scale: 0.92, duration: 1.8 }, 0.5);
         if (has(".ph-inset"))
           tl.from(".ph-inset", { scale: 0.5, opacity: 0, duration: 1.3, ease: "back.out(1.6)" }, 1);
-        if (has(".ph-tile")) tl.from(".ph-tile", { y: 60, opacity: 0, duration: 1.4, stagger: 0.12 }, 0.3);
+        if (has(".ph-tile"))
+          tl.from(".ph-tile", { y: 60, opacity: 0, duration: 1.4, stagger: 0.12 }, 0.3);
         tl.from(".ph-line > span", { yPercent: 110, duration: 1.4, stagger: 0.12 }, 0.2).from(
           ".ph-fade",
           { y: 24, opacity: 0, duration: 1.2, stagger: 0.08 },
@@ -117,8 +128,12 @@ export default function PageHero({ crumb, eyebrow, title, sub, actions, image, i
               <span className="text-gold-soft block italic">{title[1]}</span>
             </span>
           </h1>
-          <p className="ph-fade text-ivory/75 mt-6 max-w-md text-[1.02rem] leading-relaxed">{sub}</p>
-          {actions && <div className="ph-fade mt-9 flex flex-wrap items-center gap-3">{actions}</div>}
+          <p className="ph-fade text-ivory/75 mt-6 max-w-md text-[1.02rem] leading-relaxed">
+            {sub}
+          </p>
+          {actions && (
+            <div className="ph-fade mt-9 flex flex-wrap items-center gap-3">{actions}</div>
+          )}
         </div>
 
         {/* Visual */}

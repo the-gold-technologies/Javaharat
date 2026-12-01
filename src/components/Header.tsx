@@ -40,7 +40,9 @@ export default function Header() {
 
   /** Home-section links ("/#faq"): on Home a plain anchor so the page scrolls smoothly to it. */
   const linkFor = (href: string) =>
-    onHome && href.startsWith("/#") ? { El: "a" as const, to: href.slice(1) } : { El: Link, to: href };
+    onHome && href.startsWith("/#")
+      ? { El: "a" as const, to: href.slice(1) }
+      : { El: Link, to: href };
 
   // On Home, track which section is in view (a band across the middle of the screen)
   const [section, setSection] = useState<string | null>(null);
@@ -105,7 +107,9 @@ export default function Header() {
 
   const underline = (on: boolean) =>
     `bg-gold ease-lux absolute -bottom-1 left-0 h-px w-full transition-transform duration-500 ${
-      on ? "origin-left scale-x-100" : "origin-right scale-x-0 group-hover:origin-left group-hover:scale-x-100"
+      on
+        ? "origin-left scale-x-100"
+        : "origin-right scale-x-0 group-hover:origin-left group-hover:scale-x-100"
     }`;
   const navText = (on: boolean) =>
     light
@@ -123,7 +127,12 @@ export default function Header() {
       } ${open || mega ? "bg-ivory shadow-[0_1px_0_rgb(22_17_14/0.08)]" : solid ? "bg-ivory/90 shadow-[0_1px_0_rgb(22_17_14/0.08)] backdrop-blur-md" : "bg-transparent"} ${light ? "text-ivory" : "text-ink"}`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-2 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-        <Link href="/" className="block shrink-0 justify-self-start" aria-label={`${site.name} home`} onClick={closeAll}>
+        <Link
+          href="/"
+          className="block shrink-0 justify-self-start"
+          aria-label={`${site.name} home`}
+          onClick={closeAll}
+        >
           {/* The client's final logo; next/image serves a resized copy. */}
           <Image
             // encodeURIComponent per segment: encodeURI leaves "&" (in "B&W") raw,
@@ -189,7 +198,9 @@ export default function Header() {
                 <div
                   id="collections-menu"
                   className={`border-ink/8 bg-ivory text-ink ease-lux absolute inset-x-0 top-full border-t shadow-[0_30px_60px_-30px_rgb(22_17_14/0.35)] transition-[opacity,transform,visibility] duration-500 ${
-                    mega ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1.5 opacity-0"
+                    mega
+                      ? "visible translate-y-0 opacity-100"
+                      : "invisible -translate-y-1.5 opacity-0"
                   }`}
                 >
                   <div className="mx-auto max-w-7xl px-10 pt-7 pb-9">
@@ -237,7 +248,9 @@ export default function Header() {
                             />
                             <span className="text-ivory absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
                               <span>
-                                <span className="font-display block text-[1.7rem] leading-tight">{c.name}</span>
+                                <span className="font-display block text-[1.7rem] leading-tight">
+                                  {c.name}
+                                </span>
                                 <span className="text-gold-soft mt-0.5 block text-[0.64rem] tracking-[0.22em] uppercase">
                                   {c.count} pieces · {c.metal}
                                 </span>
@@ -297,14 +310,18 @@ export default function Header() {
               const on = isActive(l.href);
               const { El, to } = linkFor(l.href);
               const num = (
-                <span className="text-ink/40 w-6 text-xs italic">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-ink/40 w-6 text-xs italic">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
               );
               return (
                 <li key={l.href}>
                   <div className="border-ink/10 flex items-center border-b">
                     <El
                       href={to}
-                      aria-current={on ? (l.href.startsWith("/#") ? "location" : "page") : undefined}
+                      aria-current={
+                        on ? (l.href.startsWith("/#") ? "location" : "page") : undefined
+                      }
                       onClick={closeAll}
                       className={`font-display flex flex-1 items-baseline gap-4 py-3 text-2xl ${on ? "text-gold-deep" : ""}`}
                     >
@@ -347,7 +364,9 @@ export default function Header() {
                                 />
                               </span>
                               <span className="flex-1">
-                                <span className="font-display block text-xl leading-tight">{c.name}</span>
+                                <span className="font-display block text-xl leading-tight">
+                                  {c.name}
+                                </span>
                                 <span className="text-ink/55 block text-xs">
                                   {c.count} pieces · {c.metal}
                                 </span>

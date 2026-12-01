@@ -6,10 +6,10 @@ import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { categories, products, PHOTO, productsHref } from "@/data/products";
 import { site, whatsappLink, enquiryText } from "@/data/site";
-import { ArrowIcon } from "./icons";
+import { ArrowIcon } from "@/components/icons";
 
 /*
- * About page sections (the page opens on the shared plum PageHero).
+ * About page sections.
  * TODO(client): the "About the Shop" fields on the data sheet (story, USPs,
  * certifications, established year) are still empty. The copy below only states
  * what the site itself shows; swap in the family's own story once received.
@@ -17,41 +17,168 @@ import { ArrowIcon } from "./icons";
 
 const img = (code: string) => `/products/${code}.jpg`;
 
+/* ───────────────────────── Opening (dark) ───────────────────────── */
+
+export function AboutHero() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const el = root.current!;
+      gsap.set(el.querySelector("[data-hero]"), { opacity: 1 });
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap
+          .timeline({ defaults: { ease: "expo.out" } })
+          .fromTo(
+            ".ah-main",
+            { clipPath: "inset(100% 0% 0% 0%)" },
+            { clipPath: "inset(0% 0% 0% 0%)", duration: 1.7, ease: "expo.inOut" },
+            0,
+          )
+          .from(".ah-main img", { scale: 1.25, duration: 2.4 }, 0)
+          .from(".ah-outline", { opacity: 0, x: -14, y: -14, duration: 1.6 }, 0.6)
+          .from(".ah-small", { y: 50, opacity: 0, duration: 1.4, stagger: 0.15 }, 0.7)
+          .from(".ah-tag", { y: 20, opacity: 0, duration: 1.2 }, 1.1)
+          .from(".ah-line > span", { yPercent: 110, duration: 1.4, stagger: 0.12 }, 0.2)
+          .from(".ah-fade", { y: 24, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.4);
+      });
+    },
+    { scope: root },
+  );
+
+  const small =
+    "ah-small group bg-plum-soft absolute overflow-hidden border-[4px] border-plum ring-1 ring-gold-soft/30 shadow-[0_30px_50px_-25px_rgb(0_0_0/0.75)]";
+
+  return (
+    <section
+      id="top"
+      ref={root}
+      className="bg-plum text-ivory relative overflow-hidden pt-32 pb-20 md:pt-40 md:pb-28"
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute top-1/2 right-[-10rem] size-[52rem] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(214_189_138/0.16),transparent)]" />
+        <div className="border-gold-soft/[0.07] absolute top-1/2 right-[-4rem] size-[42rem] -translate-y-1/2 rounded-full border" />
+      </div>
+
+      <div
+        data-hero
+        className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 md:px-10 lg:grid-cols-12 lg:gap-10"
+      >
+        {/* Copy */}
+        <div className="lg:col-span-6">
+          <p className="ah-fade text-gold-soft flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.32em] uppercase">
+            <span className="bg-gold-soft h-px w-8" aria-hidden="true" />
+            {site.name} · {site.byline}
+          </p>
+          <h1 className="font-display mt-5 text-[clamp(2.9rem,6.2vw,6rem)] leading-[0.94] font-light tracking-[-0.01em]">
+            <span className="ah-line -mb-[0.14em] block overflow-hidden pb-[0.2em]">
+              <span className="block">Jewels chosen</span>
+            </span>
+            <span className="ah-line -mb-[0.14em] block overflow-hidden pb-[0.2em]">
+              <span className="text-gold-soft block italic">to be kept</span>
+            </span>
+          </h1>
+          <p className="ah-fade text-ivory/75 mt-6 max-w-md text-[1.02rem] leading-relaxed">
+            Statement pieces in 14K rose gold and heritage necklaces in 22K yellow gold — shown as
+            they are worn, quoted by code, and ready to try in store.
+          </p>
+          <div className="ah-fade mt-9 flex flex-wrap items-center gap-3">
+            <Link
+              href="/products"
+              className="group bg-ivory text-ink hover:bg-gold-soft inline-flex items-center gap-3 px-7 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
+            >
+              Explore products
+              <ArrowIcon className="ease-lux size-4 transition-transform duration-500 group-hover:translate-x-1" />
+            </Link>
+            <Link
+              href="/contact"
+              className="border-ivory/40 hover:border-ivory hover:bg-ivory/10 inline-flex items-center gap-2 border px-6 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
+            >
+              Visit us
+            </Link>
+          </div>
+        </div>
+
+        {/* Collage */}
+        <div className="lg:col-span-6 lg:col-start-7">
+          <div className="relative mx-auto aspect-[10/11] w-full max-w-[34rem]">
+            {/* large arch + gold outline */}
+            <div
+              aria-hidden="true"
+              className="ah-outline border-gold-soft/40 absolute top-[3%] left-[22%] aspect-[3/4] w-[54%] translate-x-3.5 translate-y-3.5 rounded-t-full border"
+            />
+            <div className="ah-main group bg-plum-soft ring-gold-soft/25 absolute top-[3%] left-[22%] aspect-[3/4] w-[54%] overflow-hidden rounded-t-full shadow-[0_35px_70px_-25px_rgb(0_0_0/0.8)] ring-1">
+              <Image
+                src={img("H-NS355")}
+                alt="Model wearing a 14K rose-gold necklace with red stones"
+                width={PHOTO.width}
+                height={PHOTO.height}
+                priority
+                sizes="(min-width: 1024px) 18rem, 54vw"
+                className="ease-lux size-full object-cover object-[50%_32%] transition-transform duration-[1.2s] group-hover:scale-105"
+              />
+            </div>
+
+            {/* top-right: cocktail ring close-up */}
+            <div className={`${small} top-[8%] right-[2%] aspect-[4/5] w-[30%] rounded-t-full`}>
+              <Image
+                src={img("H-LR3445")}
+                alt="14K rose-gold cocktail dual finger ring"
+                width={PHOTO.width}
+                height={PHOTO.height}
+                sizes="(min-width: 1024px) 10rem, 30vw"
+                className="ease-lux size-full object-cover object-center transition-transform duration-[1.2s] group-hover:scale-105"
+              />
+            </div>
+
+            {/* bottom-left: 22K necklace */}
+            <div className={`${small} bottom-[2%] left-[2%] aspect-[4/5] w-[35%] rounded-t-full`}>
+              <Image
+                src={img("SRCH2688")}
+                alt="Model wearing a 22K yellow-gold necklace"
+                width={PHOTO.width}
+                height={PHOTO.height}
+                sizes="(min-width: 1024px) 12rem, 35vw"
+                className="ease-lux size-full object-cover object-[50%_20%] transition-transform duration-[1.2s] group-hover:scale-105"
+              />
+            </div>
+
+            {/* tag */}
+            <div className="ah-tag bg-ivory text-ink border-gold/25 absolute right-[6%] bottom-[10%] border px-5 py-3.5 shadow-[0_24px_40px_-22px_rgb(0_0_0/0.7)]">
+              <p className="text-gold-deep text-[0.55rem] font-medium tracking-[0.28em] uppercase">
+                Two purities
+              </p>
+              <p className="font-display mt-0.5 text-2xl leading-tight">14K · 22K</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="via-gold-soft/50 absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent to-transparent"
+      />
+    </section>
+  );
+}
+
 /* ───────────────────────── Our name + figures ───────────────────────── */
 
 const figures = [
-  { n: "02", label: "Golds", detail: "14K rose & 22K yellow" },
-  { n: String(categories.length).padStart(2, "0"), label: "Collections", detail: "Rings & necklaces" },
-  { n: String(products.length).padStart(2, "0"), label: "Pieces", detail: "In the catalogue today" },
-  { n: "01", label: "Code", detail: "Is all you need to ask" },
+  { n: "02", label: "Purities", detail: "14K rose & 22K yellow gold" },
+  {
+    n: String(categories.length).padStart(2, "0"),
+    label: "Collections",
+    detail: "Cocktail rings & necklaces",
+  },
+  {
+    n: String(products.length).padStart(2, "0"),
+    label: "Pieces",
+    detail: "Curated in our catalogue",
+  },
+  { n: "01", label: "Enquiry", detail: "Single code on WhatsApp" },
 ];
-
-/** Slowly turning gold seal with the brand name around a monogram. */
-function BrandSeal() {
-  const ring = `${site.name} · ${site.byline} · `.toUpperCase();
-  return (
-    <div className="bg-ivory relative size-32 rounded-full shadow-[0_18px_40px_-20px_rgb(44_21_50/0.5)] md:size-36">
-      <svg
-        viewBox="0 0 160 160"
-        aria-hidden="true"
-        className="text-gold-deep absolute inset-0 size-full motion-safe:animate-[spin_40s_linear_infinite]"
-      >
-        <defs>
-          <path id="brand-seal" d="M80,80 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0" />
-        </defs>
-        <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-        <text fill="currentColor" fontSize="11" letterSpacing="2.4">
-          <textPath href="#brand-seal" textLength="362">
-            {ring}
-          </textPath>
-        </text>
-      </svg>
-      <span className="font-display text-gold-deep absolute inset-0 grid place-items-center text-5xl font-light">
-        {site.name[0]}
-      </span>
-    </div>
-  );
-}
 
 export function Manifesto() {
   const root = useRef<HTMLElement>(null);
@@ -121,9 +248,6 @@ export function Manifesto() {
               className="size-full object-cover object-[50%_45%]"
             />
           </div>
-          <div className="absolute -top-6 -left-8 md:-left-14">
-            <BrandSeal />
-          </div>
         </div>
 
         {/* Copy + figures */}
@@ -147,8 +271,10 @@ export function Manifesto() {
           </div>
 
           <p data-reveal className="text-ink/70 mt-8 max-w-lg text-[1.05rem] leading-relaxed">
-            We keep the idea just as simple: beautiful pieces, photographed as they are worn, each
-            with its own code so you always know exactly what you&apos;re asking about.
+            Rooted in the word for precious jewels, {site.name} {site.byline.toLowerCase()} brings
+            together contemporary 14K rose-gold pieces and timeless 22K yellow-gold necklaces. Every
+            design is photographed as it is worn and paired with its own code—so you can enquire
+            with complete clarity.
           </p>
 
           <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
@@ -156,7 +282,7 @@ export function Manifesto() {
               <div
                 key={f.label}
                 data-reveal
-                className="group bg-plum text-ivory relative overflow-hidden px-5 py-6 transition-transform duration-500 ease-lux hover:-translate-y-1"
+                className="group bg-plum text-ivory ease-lux relative overflow-hidden px-5 py-6 transition-transform duration-500 hover:-translate-y-1"
               >
                 <span
                   aria-hidden="true"
@@ -359,7 +485,7 @@ export function Promises() {
     <section
       id="expect"
       ref={root}
-      className="relative scroll-mt-0 overflow-hidden bg-[linear-gradient(180deg,#f6f0e7_0%,#ece0ea_45%,#e8dbe7_70%,#f3ece9_100%)] py-24 md:py-32"
+      className="relative scroll-mt-0 overflow-hidden bg-[linear-gradient(180deg,#f6f0e7_0%,#ece0ea_45%,#e8dbe7_70%,#f3ece9_100%)] py-14 md:py-20"
     >
       {/* soft gold glow */}
       <div
@@ -409,49 +535,50 @@ export function Promises() {
             {promises.map((p, i) => {
               const Cta = p.external ? "a" : Link;
               return (
-              <li key={p.title} className={`flex flex-col items-center text-center ${p.drop}`}>
-                {/* polaroid */}
-                <div
-                  className="pb-photo group/photo relative w-full max-w-[17rem]"
-                  style={{ rotate: `${p.tilt}deg` }}
-                >
-                  <div className="ease-lux relative bg-[#fdfaf5] p-3 pb-12 shadow-[0_24px_40px_-22px_rgb(44_21_50/0.45),0_2px_6px_rgb(22_17_14/0.08)] transition-[transform,box-shadow] duration-700 group-hover/photo:-translate-y-2 group-hover/photo:-rotate-[var(--untilt)] group-hover/photo:shadow-[0_40px_60px_-28px_rgb(44_21_50/0.5)]"
-                    style={{ ["--untilt" as string]: `${p.tilt}deg` }}
+                <li key={p.title} className={`flex flex-col items-center text-center ${p.drop}`}>
+                  {/* polaroid */}
+                  <div
+                    className="pb-photo group/photo relative w-full max-w-[17rem]"
+                    style={{ rotate: `${p.tilt}deg` }}
                   >
-                    <Pin id={`pin-${i}`} />
-                    <div className="bg-sand relative aspect-square overflow-hidden">
-                      <Image
-                        src={p.photo}
-                        alt={p.alt}
-                        width={PHOTO.width}
-                        height={PHOTO.height}
-                        sizes="17rem"
-                        className="ease-lux absolute inset-0 size-full object-cover transition-transform duration-[1.2s] group-hover/photo:scale-105"
-                      />
+                    <div
+                      className="ease-lux relative bg-[#fdfaf5] p-3 pb-12 shadow-[0_24px_40px_-22px_rgb(44_21_50/0.45),0_2px_6px_rgb(22_17_14/0.08)] transition-[translate,rotate,box-shadow] duration-700 will-change-transform group-hover/photo:-translate-y-2 group-hover/photo:-rotate-[var(--untilt)] group-hover/photo:shadow-[0_40px_60px_-28px_rgb(44_21_50/0.5)]"
+                      style={{ ["--untilt" as string]: `${p.tilt}deg` }}
+                    >
+                      <Pin id={`pin-${i}`} />
+                      <div className="bg-sand relative aspect-square overflow-hidden">
+                        <Image
+                          src={p.photo}
+                          alt={p.alt}
+                          width={PHOTO.width}
+                          height={PHOTO.height}
+                          sizes="17rem"
+                          className="ease-lux absolute inset-0 size-full object-cover transition-transform duration-[1.1s] will-change-transform group-hover/photo:scale-[1.06]"
+                        />
+                      </div>
+                      <p className="font-display text-ink/60 absolute inset-x-0 bottom-3 text-center text-lg italic">
+                        {p.caption}
+                      </p>
                     </div>
-                    <p className="font-display text-ink/60 absolute inset-x-0 bottom-3 text-center text-lg italic">
-                      {p.caption}
-                    </p>
                   </div>
-                </div>
 
-                {/* copy */}
-                <div className="pb-copy mt-10 flex max-w-[17rem] flex-col items-center">
-                  <span className="font-display text-gold-deep text-sm italic">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="font-display mt-1 text-[1.85rem] leading-tight">{p.title}</h3>
-                  <p className="text-ink/65 mt-3 text-[0.95rem] leading-relaxed">{p.body}</p>
-                  <Cta
-                    href={p.href}
-                    {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="group bg-plum text-ivory hover:bg-gold mt-6 inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm transition-colors duration-300"
-                  >
-                    {p.cta}
-                    <ArrowIcon className="ease-lux size-4 transition-transform duration-500 group-hover:translate-x-1" />
-                  </Cta>
-                </div>
-              </li>
+                  {/* copy */}
+                  <div className="pb-copy mt-10 flex max-w-[17rem] flex-col items-center">
+                    <span className="font-display text-gold-deep text-sm italic">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="font-display mt-1 text-[1.85rem] leading-tight">{p.title}</h3>
+                    <p className="text-ink/65 mt-3 text-[0.95rem] leading-relaxed">{p.body}</p>
+                    <Cta
+                      href={p.href}
+                      {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="group bg-plum text-ivory hover:bg-gold mt-6 inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm transition-colors duration-300"
+                    >
+                      {p.cta}
+                      <ArrowIcon className="ease-lux size-4 transition-transform duration-500 group-hover:translate-x-1" />
+                    </Cta>
+                  </div>
+                </li>
               );
             })}
           </ul>
@@ -479,14 +606,18 @@ export function AboutQuote() {
         <span aria-hidden="true" className="bg-plum/75 absolute inset-0" />
       </div>
       <figure className="relative mx-auto max-w-4xl px-5 py-32 text-center md:px-10 md:py-44">
-        <span aria-hidden="true" className="font-display text-gold-soft block text-7xl leading-none">
+        <span
+          aria-hidden="true"
+          className="font-display text-gold-soft block text-7xl leading-none"
+        >
           “
         </span>
         <blockquote
           data-reveal
           className="font-display mt-2 text-[clamp(2rem,4.4vw,3.8rem)] leading-[1.1] font-light"
         >
-          Jewellery is chosen in a moment, <em className="text-gold-soft">and kept for a lifetime.</em>
+          Jewellery is chosen in a moment,{" "}
+          <em className="text-gold-soft">and kept for a lifetime.</em>
         </blockquote>
         <figcaption
           data-reveal
@@ -530,15 +661,16 @@ export function Lookbook() {
   useEffect(() => {
     const el = section.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.1 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  // auto-slide every 4s while on screen; restarts its countdown after every change
+  // auto-slide every 3.5s while on screen; restarts its countdown after every change
   useEffect(() => {
     if (paused || !inView) return;
-    const t = window.setTimeout(() => setActive((a) => (a + 1) % n), 4000);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setTimeout(() => setActive((a) => (a + 1) % n), 3500);
     return () => window.clearTimeout(t);
   }, [active, paused, inView, n]);
 
@@ -583,10 +715,20 @@ export function Lookbook() {
             </h2>
           </div>
           <div data-reveal className="flex items-center gap-4">
-            <button type="button" aria-label="Previous look" onClick={() => go(active - 1)} className={arrow}>
+            <button
+              type="button"
+              aria-label="Previous look"
+              onClick={() => go(active - 1)}
+              className={arrow}
+            >
               <ArrowIcon className="size-4 rotate-180" />
             </button>
-            <button type="button" aria-label="Next look" onClick={() => go(active + 1)} className={arrow}>
+            <button
+              type="button"
+              aria-label="Next look"
+              onClick={() => go(active + 1)}
+              className={arrow}
+            >
               <ArrowIcon className="size-4" />
             </button>
           </div>
@@ -601,8 +743,6 @@ export function Lookbook() {
             if (e.key === "ArrowRight") go(active + 1);
             if (e.key === "ArrowLeft") go(active - 1);
           }}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
           onPointerDown={(e) => (startX.current = e.clientX)}
           onPointerUp={(e) => {
             if (startX.current == null) return;
@@ -664,7 +804,9 @@ export function Lookbook() {
                     <Link
                       href={productsHref(l.p.category)}
                       draggable={false}
-                      className="group bg-plum-soft relative block aspect-[3/4] overflow-hidden rounded-t-full shadow-[0_30px_60px_-25px_rgb(0_0_0/0.65)] ring-1 ring-ivory/10"
+                      onMouseEnter={() => setPaused(true)}
+                      onMouseLeave={() => setPaused(false)}
+                      className="group bg-plum-soft ring-ivory/10 relative block aspect-[3/4] overflow-hidden rounded-t-full shadow-[0_30px_60px_-25px_rgb(0_0_0/0.65)] ring-1"
                     >
                       {photo}
                     </Link>
@@ -674,7 +816,7 @@ export function Lookbook() {
                       tabIndex={-1}
                       onClick={() => go(i)}
                       aria-label={`Show ${l.look}`}
-                      className="bg-plum-soft relative block aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-t-full shadow-[0_30px_60px_-25px_rgb(0_0_0/0.65)] ring-1 ring-ivory/10"
+                      className="bg-plum-soft ring-ivory/10 relative block aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-t-full shadow-[0_30px_60px_-25px_rgb(0_0_0/0.65)] ring-1"
                     >
                       {photo}
                     </button>
@@ -740,7 +882,10 @@ export function AboutInvite() {
   return (
     <section className="bg-sand/60 relative overflow-hidden py-24 md:py-32">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 md:px-10 lg:grid-cols-[1fr_auto_1fr]">
-        <div data-reveal className="bg-sand relative mx-auto hidden aspect-[3/4] w-56 overflow-hidden rounded-t-full lg:block">
+        <div
+          data-reveal
+          className="bg-sand relative mx-auto hidden aspect-[3/4] w-56 overflow-hidden rounded-t-full lg:block"
+        >
           <Image
             src={img("HNS550")}
             alt="Model wearing a 14K rose-gold necklace"
@@ -781,7 +926,10 @@ export function AboutInvite() {
           </div>
         </div>
 
-        <div data-reveal className="bg-sand relative mx-auto hidden aspect-[3/4] w-56 overflow-hidden rounded-t-full lg:block lg:translate-y-12">
+        <div
+          data-reveal
+          className="bg-sand relative mx-auto hidden aspect-[3/4] w-56 overflow-hidden rounded-t-full lg:block lg:translate-y-12"
+        >
           <Image
             src={img("DSET1828")}
             alt="Model wearing a 22K yellow-gold necklace"

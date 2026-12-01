@@ -14,13 +14,17 @@ import {
   PinIcon,
   WhatsAppIcon,
   YoutubeIcon,
-} from "./icons";
+} from "@/components/icons";
 
 const tel = `tel:${site.phone.replace(/\s/g, "")}`;
 
 const topics = [...categories.map((c) => c.name), "Something else"];
 
-const socialIcons = { instagram: InstagramIcon, facebook: FacebookIcon, youtube: YoutubeIcon } as const;
+const socialIcons = {
+  instagram: InstagramIcon,
+  facebook: FacebookIcon,
+  youtube: YoutubeIcon,
+} as const;
 
 const field =
   "border-ink/20 placeholder:text-ink/35 focus:border-gold-deep w-full border-b bg-transparent py-3 text-[1rem] outline-none transition-colors";
@@ -47,7 +51,9 @@ export default function ContactPanel() {
       name.trim() ? `Name: ${name.trim()}` : null,
       phone.trim() ? `Phone: ${phone.trim()}` : null,
       `Interested in: ${topic}`,
-      code.trim() ? `Product code: ${match ? `${match.code} (${match.name}, ${match.metal})` : code.trim()}` : null,
+      code.trim()
+        ? `Product code: ${match ? `${match.code} (${match.name}, ${match.metal})` : code.trim()}`
+        : null,
       message.trim() ? ["", message.trim()] : null,
     ]
       .flat()
@@ -73,7 +79,13 @@ export default function ContactPanel() {
       external: true,
     },
     { icon: PhoneIcon, label: "Call us", value: site.phone, href: tel, cta: "Call" },
-    { icon: MailIcon, label: "Email", value: site.email, href: `mailto:${site.email}`, cta: "Write" },
+    {
+      icon: MailIcon,
+      label: "Email",
+      value: site.email,
+      href: `mailto:${site.email}`,
+      cta: "Write",
+    },
     {
       icon: PinIcon,
       label: "Visit the store",
@@ -180,8 +192,8 @@ export default function ContactPanel() {
               Tell us what you&apos;re <em className="text-gold-deep">looking for</em>
             </h3>
             <p className="text-ink/60 mt-3 max-w-lg text-sm leading-relaxed">
-              Fill this in and we&apos;ll open WhatsApp with your message ready to send — or send
-              it by email instead.
+              Fill this in and we&apos;ll open WhatsApp with your message ready to send — or send it
+              by email instead.
             </p>
 
             <div className="mt-10 grid gap-8 sm:grid-cols-2">
@@ -244,7 +256,8 @@ export default function ContactPanel() {
             <div className="mt-9 grid items-end gap-6 sm:grid-cols-[1fr_auto]">
               <div>
                 <label htmlFor={`${id}-code`} className={label}>
-                  Product code <span className="text-ink/40 normal-case tracking-normal">(optional)</span>
+                  Product code{" "}
+                  <span className="text-ink/40 tracking-normal normal-case">(optional)</span>
                 </label>
                 <input
                   id={`${id}-code`}

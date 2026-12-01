@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { categories, products, PHOTO } from "@/data/products";
-import { ArrowIcon } from "./icons";
+import { ArrowIcon } from "@/components/icons";
 
 export default function Collections() {
   return (

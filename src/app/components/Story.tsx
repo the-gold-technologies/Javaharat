@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { PHOTO, type CategoryId } from "@/data/products";
-import { ArrowIcon } from "./icons";
+import { ArrowIcon } from "@/components/icons";
 
 /**
  * "Two golds, one standard" — offset editorial zig-zag: rose gold (photo left,

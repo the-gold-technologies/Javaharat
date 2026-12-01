@@ -207,37 +207,37 @@ export default function Visit({ contactStrip = true }: { contactStrip?: boolean 
 
         {/* Contact strip */}
         {contactStrip && (
-        <dl className="border-ink/10 bg-ink/10 relative mt-14 grid gap-px overflow-hidden rounded-sm border sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
-          {info.map(({ icon: Icon, label, value, href, cta, external }) => (
-            <div
-              key={label}
-              data-reveal
-              className="group bg-ivory relative px-6 py-5 transition-colors duration-500 hover:bg-[#fbf7f1]"
-            >
-              <div className="flex items-center gap-3">
-                <span className="bg-sand text-gold-deep group-hover:bg-ink group-hover:text-gold-soft grid size-8 place-items-center rounded-full transition-colors duration-500">
-                  <Icon className="size-3.5" />
-                </span>
-                <dt className="text-ink/60 text-[0.64rem] font-medium tracking-[0.28em] uppercase">
-                  {label}
-                </dt>
+          <dl className="border-ink/10 bg-ink/10 relative mt-14 grid gap-px overflow-hidden rounded-sm border sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+            {info.map(({ icon: Icon, label, value, href, cta, external }) => (
+              <div
+                key={label}
+                data-reveal
+                className="group bg-ivory relative px-6 py-5 transition-colors duration-500 hover:bg-[#fbf7f1]"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="bg-sand text-gold-deep group-hover:bg-ink group-hover:text-gold-soft grid size-8 place-items-center rounded-full transition-colors duration-500">
+                    <Icon className="size-3.5" />
+                  </span>
+                  <dt className="text-ink/60 text-[0.64rem] font-medium tracking-[0.28em] uppercase">
+                    {label}
+                  </dt>
+                </div>
+                <dd className="text-ink mt-3 text-[0.95rem] leading-snug">{value}</dd>
+                {href && (
+                  <dd className="mt-2">
+                    <a
+                      href={href}
+                      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="text-gold-deep inline-flex items-center gap-1.5 text-[0.7rem] font-medium tracking-[0.18em] uppercase after:absolute after:inset-0"
+                    >
+                      {cta}
+                      <ArrowIcon className="ease-lux size-3.5 transition-transform duration-500 group-hover:translate-x-1" />
+                    </a>
+                  </dd>
+                )}
               </div>
-              <dd className="text-ink mt-3 text-[0.95rem] leading-snug">{value}</dd>
-              {href && (
-                <dd className="mt-2">
-                  <a
-                    href={href}
-                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="text-gold-deep inline-flex items-center gap-1.5 text-[0.7rem] font-medium tracking-[0.18em] uppercase after:absolute after:inset-0"
-                  >
-                    {cta}
-                    <ArrowIcon className="ease-lux size-3.5 transition-transform duration-500 group-hover:translate-x-1" />
-                  </a>
-                </dd>
-              )}
-            </div>
-          ))}
-        </dl>
+            ))}
+          </dl>
         )}
       </div>
     </section>

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { PHOTO, products, type CategoryId } from "@/data/products";
 import { whatsappLink, enquiryText } from "@/data/site";
-import { ArrowIcon, WhatsAppIcon } from "./icons";
+import { ArrowIcon, WhatsAppIcon } from "@/components/icons";
 
 /** Campaign slides. `focus` = object-position so the jewellery stays in frame on wide screens. */
 const slides: {
