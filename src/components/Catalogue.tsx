@@ -179,7 +179,7 @@ export default function Catalogue() {
                     <span className="bg-ivory/90 absolute top-3 left-3 px-2 py-1 text-[0.62rem] tracking-[0.2em] uppercase backdrop-blur-sm">
                       {p.code}
                     </span>
-                    <span className="bg-ink/85 text-ivory ease-lux absolute inset-x-3 bottom-3 translate-y-3 cursor-pointer py-2.5 text-center text-xs tracking-[0.2em] uppercase opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                    <span className="bg-plum/85 text-ivory ease-lux absolute inset-x-3 bottom-3 translate-y-3 cursor-pointer py-2.5 text-center text-xs tracking-[0.2em] uppercase opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                       Quick view
                     </span>
                   </div>

@@ -224,7 +224,7 @@ export default function Hero() {
       aria-roledescription="carousel"
       aria-label="Featured collections"
       onKeyDown={onKey}
-      className="bg-ink text-ivory relative h-[92svh] min-h-[36rem] overflow-hidden md:h-svh"
+      className="bg-plum text-ivory relative h-[92svh] min-h-[36rem] overflow-hidden md:h-svh"
     >
       <div data-hero className="absolute inset-0">
         {slides.map((s, i) => {

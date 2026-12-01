@@ -109,18 +109,18 @@ export default function Header() {
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 md:px-10">
         <a
           href="#top"
-          className="flex shrink-0 flex-col items-start gap-1"
+          className="block shrink-0"
           aria-label={`${site.name} home`}
           onClick={() => setOpen(false)}
         >
-          <span className="font-display text-3xl leading-none font-medium tracking-wide">
-            {site.name}
-          </span>
-          <span
-            className={`text-[0.62rem] leading-none tracking-[0.3em] uppercase ${light ? "text-gold-soft" : "text-gold-deep"}`}
-          >
-            {site.tagline}
-          </span>
+          <Image
+            src="/logo.jpg"
+            alt={`${site.name} — ${site.byline}`}
+            width={912}
+            height={935}
+            priority
+            className="h-15 w-auto"
+          />
         </a>
 
         <nav aria-label="Main" className="hidden items-center gap-6 lg:flex xl:gap-8">
@@ -214,7 +214,7 @@ export default function Header() {
                               />
                               <span
                                 aria-hidden="true"
-                                className="from-ink/80 via-ink/15 absolute inset-0 bg-linear-to-t to-transparent"
+                                className="from-plum/80 via-plum/15 absolute inset-0 bg-linear-to-t to-transparent"
                               />
                               <span className="text-ivory absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
                                 <span>

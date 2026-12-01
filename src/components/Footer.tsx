@@ -25,7 +25,7 @@ export default function Footer() {
   );
 
   return (
-    <footer className="bg-ink text-ivory relative overflow-hidden">
+    <footer className="bg-plum text-ivory relative overflow-hidden">
       {/* top gold hairline */}
       <div
         aria-hidden="true"
@@ -123,10 +123,12 @@ export default function Footer() {
       </div>
 
       {/* Full-width brand name as a light watermark behind the footer content */}
-      <Wordmark
-        text={site.name}
-        className="absolute inset-x-0 bottom-0 translate-y-[12%] opacity-[0.14]"
-      />
+      {/* aligned to the content column so the J starts on the same line as the text above */}
+      <div className="absolute inset-x-0 bottom-0">
+        <div className="mx-auto max-w-7xl px-5 md:px-10">
+          <Wordmark text={site.name} className="opacity-[0.14]" />
+        </div>
+      </div>
     </footer>
   );
 }

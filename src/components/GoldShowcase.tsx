@@ -75,7 +75,7 @@ export default function GoldShowcase() {
     <section
       id="gold"
       ref={section}
-      className="bg-ink text-ivory relative overflow-hidden lg:h-dvh"
+      className="bg-plum text-ivory relative overflow-hidden lg:h-dvh"
     >
       <div
         ref={track}
@@ -103,7 +103,7 @@ export default function GoldShowcase() {
             key={p.code}
             className={`gold-card group w-[75vw] shrink-0 snap-start sm:w-[45vw] lg:w-[26vw] ${i % 2 ? "lg:translate-y-12" : "lg:-translate-y-8"}`}
           >
-            <div className="bg-ink-soft relative aspect-[3/4] overflow-hidden">
+            <div className="bg-plum-soft relative aspect-[3/4] overflow-hidden">
               <Image
                 src={p.image}
                 alt={`${p.name} ${p.code} in ${p.metal}`}

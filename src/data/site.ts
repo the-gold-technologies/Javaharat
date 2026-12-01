@@ -1,12 +1,14 @@
 /**
  * Shop & Brand Details.
  *
- * TODO(client): The "Shop Details" tab of the data sheet was left empty.
- * Every value below is a PLACEHOLDER — replace with the client's real details
+ * Brand name comes from the client's logo (public/logo.jpg).
+ * TODO(client): The rest of the "Shop Details" tab was left empty.
+ * Every other value below is a PLACEHOLDER — replace with the client's real details
  * before going live. Fields marked (required) were required on the sheet.
  */
 export const site = {
-  name: "Aurelle", // (required) Shop / Brand Name — placeholder
+  name: "Jvaharat", // (required) Shop / Brand Name
+  byline: "By Govind Impex",
   tagline: "Fine Jewellery",
   established: "", // e.g. "1987" — hidden when empty
   phone: "+91 00000 00000", // (required)

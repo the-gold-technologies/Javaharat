@@ -3,6 +3,9 @@
 @theme {
   --color-ink: #16110e;
   --color-ink-soft: #2a211c;
+  /* dark section backgrounds — the exact background of the logo */
+  --color-plum: #2c1532;
+  --color-plum-soft: #3d2245;
   --color-ivory: #f6f0e7;
   --color-sand: #ebe1d3;
   --color-stone: #8a7c70;
@@ -103,6 +106,6 @@ body {
 }
 
 dialog::backdrop {
-  background: rgb(22 17 14 / 0.82);
+  background: rgb(44 21 50 / 0.82); /* plum, the logo background */
   backdrop-filter: blur(4px);
 }

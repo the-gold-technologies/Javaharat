@@ -21,7 +21,7 @@ export default function Marquee() {
     </ul>
   );
   return (
-    <div className="border-ink/10 bg-ink text-ivory overflow-hidden border-y py-6">
+    <div className="border-ink/10 bg-plum text-ivory overflow-hidden border-y py-6">
       <div className="animate-marquee flex w-max">
         {row(false)}
         {row(true)}

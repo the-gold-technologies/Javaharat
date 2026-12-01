@@ -41,7 +41,7 @@ export default function Collections() {
                   sizes="(min-width: 768px) 33vw, 100vw"
                   className="ease-lux absolute inset-0 size-full object-cover transition-transform duration-[1.4s] group-hover:scale-105"
                 />
-                <div className="from-ink/75 via-ink/5 absolute inset-0 bg-gradient-to-t to-transparent" />
+                <div className="from-plum/75 via-plum/5 absolute inset-0 bg-gradient-to-t to-transparent" />
               </div>
               <div className="text-ivory absolute inset-x-0 bottom-0 p-6 md:p-8">
                 <p className="text-gold-soft text-[0.68rem] tracking-[0.3em] uppercase">
