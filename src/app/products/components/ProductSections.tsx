@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
-import { products, categories, PHOTO } from "@/data/products";
-import { site, whatsappLink } from "@/data/site";
+import { products, categories, collectionsWithCounts, PHOTO } from "@/data/products";
+import { site, whatsappLink, enquiryText } from "@/data/site";
 import { ArrowIcon, WhatsAppIcon } from "@/components/icons";
 
 /*
@@ -20,14 +20,166 @@ const codesMessage = (codes: string[], intro: string) =>
     .map((c) => `• ${byCode(c).name} (${c})`)
     .join("\n")}\n\nCould you share the price and availability?`;
 
+/* ───────────────────────── Hero (homepage-style blend) ───────────────────────── */
+
+export function ProductsHero() {
+  const root = useRef<HTMLElement>(null);
+  const hero = byCode("DSET1967");
+  const tone = "44 21 50"; // --color-plum (#2c1532)
+
+  useGSAP(
+    () => {
+      const el = root.current!;
+      gsap.set(el.querySelector("[data-hero]"), { opacity: 1 });
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap
+          .timeline({ defaults: { ease: "expo.out" } })
+          .from(".prh-bg", { scale: 1.12, duration: 2.2 }, 0)
+          .from(".prh-line > span", { yPercent: 110, duration: 1.4, stagger: 0.12 }, 0.15)
+          .from(".prh-fade", { y: 24, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.35);
+
+        gsap.to(".prh-bg", {
+          yPercent: 12,
+          ease: "none",
+          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true },
+        });
+      });
+    },
+    { scope: root },
+  );
+
+  return (
+    <section
+      id="top"
+      ref={root}
+      className="bg-plum text-ivory relative h-[84svh] min-h-[34rem] overflow-hidden md:h-[88svh]"
+    >
+      <div data-hero className="absolute inset-0" style={{ backgroundColor: `rgb(${tone})` }}>
+        {/* ambient backdrop: same photo, blurred, over the section's own tone */}
+        <Image
+          src={hero.image}
+          alt=""
+          width={PHOTO.width}
+          height={PHOTO.height}
+          sizes="40vw"
+          loading="eager"
+          className="absolute inset-0 hidden size-full scale-125 transform-gpu object-cover blur-2xl brightness-[0.45] md:block"
+        />
+        {/* sharp photo on the right, fading into the backdrop */}
+        <div className="absolute inset-x-0 top-0 h-[62%] overflow-hidden [mask-image:linear-gradient(to_bottom,black_65%,transparent)] md:inset-y-0 md:right-0 md:left-auto md:h-auto md:w-[62%] md:[mask-image:linear-gradient(to_right,transparent,black_28%)]">
+          <Image
+            src={hero.image}
+            alt={`${hero.name} ${hero.code}, ${hero.metal}`}
+            width={PHOTO.width}
+            height={PHOTO.height}
+            priority
+            sizes="(min-width: 768px) 62vw, 100vw"
+            className="prh-bg absolute inset-0 size-full object-cover object-[50%_45%] will-change-transform"
+          />
+        </div>
+
+        {/* legibility washes (matching Homepage Hero, with brand plum shade) */}
+        <span aria-hidden="true" className="bg-plum/25 absolute inset-0 mix-blend-multiply" />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 -left-32 size-[46rem] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(96_48_108/0.35),transparent)]"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 max-md:hidden"
+          style={{
+            background: `linear-gradient(to right, rgb(${tone} / 0.85) 0%, rgb(${tone} / 0.42) 52%, transparent 100%)`,
+          }}
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-3/4 md:hidden"
+          style={{
+            background: `linear-gradient(to top, rgb(${tone} / 0.96), rgb(${tone} / 0.55) 45%, transparent)`,
+          }}
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 hidden h-1/3 md:block"
+          style={{
+            background: `linear-gradient(to top, rgb(${tone} / 0.6), rgb(${tone} / 0.1) 50%, transparent)`,
+          }}
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-40"
+          style={{
+            background: `linear-gradient(to bottom, rgb(${tone} / 0.5), transparent)`,
+          }}
+        />
+
+        {/* copy */}
+        <div className="relative mx-auto flex h-full max-w-7xl items-end px-5 pb-12 md:items-center md:px-10 md:pb-0">
+          <div className="max-w-xl">
+            <p className="prh-fade text-gold-soft flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.32em] uppercase">
+              <span className="bg-gold-soft h-px w-8" aria-hidden="true" />
+              {products.length} pieces · {collectionsWithCounts.length} collections
+            </p>
+            <h1 className="font-display mt-4 text-[clamp(2.8rem,6.6vw,6.2rem)] leading-[0.92] font-light tracking-[-0.01em]">
+              <span className="prh-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
+                <span className="block">Rose gold</span>
+              </span>
+              <span className="prh-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
+                <span className="text-gold-soft block italic">&amp; 22K gold</span>
+              </span>
+            </h1>
+            <p className="prh-fade text-ivory/80 mt-5 max-w-md text-[1.02rem] leading-relaxed">
+              Pick a collection, open any piece for a closer look, and send us its code — we&apos;ll
+              reply with price, weight and availability.
+            </p>
+            <div className="prh-fade mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href="#catalogue"
+                data-filter="all"
+                className="group bg-ivory text-ink hover:bg-gold-soft inline-flex items-center gap-3 px-7 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
+              >
+                Browse all
+                <ArrowIcon className="ease-lux size-4 rotate-90 transition-transform duration-500 group-hover:translate-y-0.5" />
+              </a>
+              <a
+                href={whatsappLink(enquiryText())}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border-ivory/40 hover:border-ivory hover:bg-ivory/10 inline-flex items-center gap-2 border px-6 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
+              >
+                <WhatsAppIcon className="size-4" />
+                Ask on WhatsApp
+              </a>
+            </div>
+            <div className="prh-fade mt-7 flex flex-wrap gap-2">
+              {collectionsWithCounts.map((c) => (
+                <a
+                  key={c.id}
+                  href="#catalogue"
+                  data-filter={c.id}
+                  className="border-ivory/25 bg-plum/45 text-ivory/85 hover:border-gold-soft hover:text-gold-soft rounded-full border px-3.5 py-1.5 text-[0.65rem] tracking-[0.18em] uppercase backdrop-blur-sm transition-colors duration-300"
+                >
+                  {c.name} · {c.count}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ───────────────────────── 0 · Up close (magnifier) ───────────────────────── */
 
 /** Descriptions are what the photo shows, not specifications. */
 const signature = [
   {
-    code: "DSET1967",
-    title: "The pink-stone collar",
-    detail: "A 22K yellow-gold collar set with deep-pink stones, finished with a row of drops.",
+    code: "DSET233",
+    title: "The layered gold pendant",
+    detail:
+      "A 22K yellow-gold layered necklace with an enamelled centrepiece and pearl jhumka drops.",
   },
   {
     code: "H-NS305",
@@ -56,6 +208,10 @@ export function UpClose() {
     setLens({ x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height });
   };
 
+  const bgW = lens ? lens.w * ZOOM : 0;
+  const bgH = lens ? lens.w * (PHOTO.height / PHOTO.width) * ZOOM : 0;
+  const cropY = lens ? (bgH - lens.h * ZOOM) / 2 : 0;
+
   return (
     <section
       id="up-close"
@@ -65,7 +221,7 @@ export function UpClose() {
         aria-hidden="true"
         className="pointer-events-none absolute top-1/3 -left-40 size-[44rem] rounded-full bg-[radial-gradient(closest-side,rgb(214_189_138/0.18),transparent)]"
       />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 md:px-10 lg:grid-cols-12">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 md:px-10 lg:grid-cols-12 lg:gap-12">
         {/* Photo with loupe */}
         <div className="lg:col-span-6">
           <div
@@ -73,7 +229,7 @@ export function UpClose() {
             onPointerMove={move}
             onPointerDown={move}
             onPointerLeave={() => setLens(null)}
-            className="bg-sand relative mx-auto aspect-[2/3] w-full max-w-[30rem] cursor-zoom-in touch-none overflow-hidden"
+            className="bg-sand relative aspect-[4/5] w-full cursor-zoom-in touch-none overflow-hidden"
           >
             <Image
               key={p.code}
@@ -81,7 +237,7 @@ export function UpClose() {
               alt={`${p.name} ${p.code} in ${p.metal}`}
               width={PHOTO.width}
               height={PHOTO.height}
-              sizes="(min-width: 1024px) 30rem, 100vw"
+              sizes="(min-width: 1024px) 46vw, 100vw"
               className="absolute inset-0 size-full object-cover motion-safe:animate-[countin_0.9s_cubic-bezier(0.22,1,0.36,1)_both]"
             />
             {lens && (
@@ -95,8 +251,8 @@ export function UpClose() {
                   top: lens.y - LENS / 2,
                   backgroundImage: `url(${p.image})`,
                   backgroundRepeat: "no-repeat",
-                  backgroundSize: `${lens.w * ZOOM}px ${lens.h * ZOOM}px`,
-                  backgroundPosition: `${-(lens.x * ZOOM - LENS / 2)}px ${-(lens.y * ZOOM - LENS / 2)}px`,
+                  backgroundSize: `${bgW}px ${bgH}px`,
+                  backgroundPosition: `${-(lens.x * ZOOM - LENS / 2)}px ${-(lens.y * ZOOM + cropY - LENS / 2)}px`,
                 }}
               />
             )}
@@ -115,7 +271,7 @@ export function UpClose() {
         </div>
 
         {/* Copy */}
-        <div className="lg:col-span-5 lg:col-start-8">
+        <div className="lg:col-span-6">
           <p data-reveal className="eyebrow">
             Up close
           </p>

@@ -18,7 +18,7 @@ export const site = {
   mapsUrl: "https://maps.google.com", // (required) Google Maps link
   hours: "Mon – Sat · 11:00 am – 8:00 pm · Sunday closed", // (required)
   social: {
-    instagram: "#",
+    instagram: "https://www.instagram.com/jvaharat/",
     facebook: "#",
     youtube: "#",
   },

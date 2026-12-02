@@ -21,6 +21,7 @@ const img = (code: string) => `/products/${code}.jpg`;
 
 export function AboutHero() {
   const root = useRef<HTMLElement>(null);
+  const tone = "44 21 50"; // --color-plum (#2c1532)
 
   useGSAP(
     () => {
@@ -30,135 +31,122 @@ export function AboutHero() {
       mm.add(MOTION_OK, () => {
         gsap
           .timeline({ defaults: { ease: "expo.out" } })
-          .fromTo(
-            ".ah-main",
-            { clipPath: "inset(100% 0% 0% 0%)" },
-            { clipPath: "inset(0% 0% 0% 0%)", duration: 1.7, ease: "expo.inOut" },
-            0,
-          )
-          .from(".ah-main img", { scale: 1.25, duration: 2.4 }, 0)
-          .from(".ah-outline", { opacity: 0, x: -14, y: -14, duration: 1.6 }, 0.6)
-          .from(".ah-small", { y: 50, opacity: 0, duration: 1.4, stagger: 0.15 }, 0.7)
-          .from(".ah-tag", { y: 20, opacity: 0, duration: 1.2 }, 1.1)
-          .from(".ah-line > span", { yPercent: 110, duration: 1.4, stagger: 0.12 }, 0.2)
-          .from(".ah-fade", { y: 24, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.4);
+          .from(".ah-bg", { scale: 1.12, duration: 2.2 }, 0)
+          .from(".ah-line > span", { yPercent: 110, duration: 1.4, stagger: 0.12 }, 0.15)
+          .from(".ah-fade", { y: 24, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.35);
+
+        gsap.to(".ah-bg", {
+          yPercent: 12,
+          ease: "none",
+          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true },
+        });
       });
     },
     { scope: root },
   );
 
-  const small =
-    "ah-small group bg-plum-soft absolute overflow-hidden border-[4px] border-plum ring-1 ring-gold-soft/30 shadow-[0_30px_50px_-25px_rgb(0_0_0/0.75)]";
-
   return (
     <section
       id="top"
       ref={root}
-      className="bg-plum text-ivory relative overflow-hidden pt-32 pb-20 md:pt-40 md:pb-28"
+      className="bg-plum text-ivory relative h-[84svh] min-h-[34rem] overflow-hidden md:h-[88svh]"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute top-1/2 right-[-10rem] size-[52rem] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(214_189_138/0.16),transparent)]" />
-        <div className="border-gold-soft/[0.07] absolute top-1/2 right-[-4rem] size-[42rem] -translate-y-1/2 rounded-full border" />
-      </div>
-
-      <div
-        data-hero
-        className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 md:px-10 lg:grid-cols-12 lg:gap-10"
-      >
-        {/* Copy */}
-        <div className="lg:col-span-6">
-          <p className="ah-fade text-gold-soft flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.32em] uppercase">
-            <span className="bg-gold-soft h-px w-8" aria-hidden="true" />
-            {site.name} · {site.byline}
-          </p>
-          <h1 className="font-display mt-5 text-[clamp(2.9rem,6.2vw,6rem)] leading-[0.94] font-light tracking-[-0.01em]">
-            <span className="ah-line -mb-[0.14em] block overflow-hidden pb-[0.2em]">
-              <span className="block">Jewels chosen</span>
-            </span>
-            <span className="ah-line -mb-[0.14em] block overflow-hidden pb-[0.2em]">
-              <span className="text-gold-soft block italic">to be kept</span>
-            </span>
-          </h1>
-          <p className="ah-fade text-ivory/75 mt-6 max-w-md text-[1.02rem] leading-relaxed">
-            Statement pieces in 14K rose gold and heritage necklaces in 22K yellow gold — shown as
-            they are worn, quoted by code, and ready to try in store.
-          </p>
-          <div className="ah-fade mt-9 flex flex-wrap items-center gap-3">
-            <Link
-              href="/products"
-              className="group bg-ivory text-ink hover:bg-gold-soft inline-flex items-center gap-3 px-7 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
-            >
-              Explore products
-              <ArrowIcon className="ease-lux size-4 transition-transform duration-500 group-hover:translate-x-1" />
-            </Link>
-            <Link
-              href="/contact"
-              className="border-ivory/40 hover:border-ivory hover:bg-ivory/10 inline-flex items-center gap-2 border px-6 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
-            >
-              Visit us
-            </Link>
-          </div>
+      <div data-hero className="absolute inset-0" style={{ backgroundColor: `rgb(${tone})` }}>
+        {/* ambient backdrop: same photo, blurred, over the section's own tone */}
+        <Image
+          src={img("HNS588")}
+          alt=""
+          width={PHOTO.width}
+          height={PHOTO.height}
+          sizes="40vw"
+          loading="eager"
+          className="absolute inset-0 hidden size-full scale-125 transform-gpu object-cover blur-2xl brightness-[0.45] md:block"
+        />
+        {/* sharp photo on the right, fading into the backdrop */}
+        <div className="absolute inset-x-0 top-0 h-[62%] overflow-hidden [mask-image:linear-gradient(to_bottom,black_65%,transparent)] md:inset-y-0 md:right-0 md:left-auto md:h-auto md:w-[62%] md:[mask-image:linear-gradient(to_right,transparent,black_28%)]">
+          <Image
+            src={img("HNS588")}
+            alt="Model wearing a 14K rose-gold ruby necklace and matching earrings"
+            width={PHOTO.width}
+            height={PHOTO.height}
+            priority
+            sizes="(min-width: 768px) 62vw, 100vw"
+            className="ah-bg absolute inset-0 size-full object-cover will-change-transform max-md:object-[50%_38%] md:object-[50%_42%]"
+          />
         </div>
 
-        {/* Collage */}
-        <div className="lg:col-span-6 lg:col-start-7">
-          <div className="relative mx-auto aspect-[10/11] w-full max-w-[34rem]">
-            {/* large arch + gold outline */}
-            <div
-              aria-hidden="true"
-              className="ah-outline border-gold-soft/40 absolute top-[3%] left-[22%] aspect-[3/4] w-[54%] translate-x-3.5 translate-y-3.5 rounded-t-full border"
-            />
-            <div className="ah-main group bg-plum-soft ring-gold-soft/25 absolute top-[3%] left-[22%] aspect-[3/4] w-[54%] overflow-hidden rounded-t-full shadow-[0_35px_70px_-25px_rgb(0_0_0/0.8)] ring-1">
-              <Image
-                src={img("H-NS355")}
-                alt="Model wearing a 14K rose-gold necklace with red stones"
-                width={PHOTO.width}
-                height={PHOTO.height}
-                priority
-                sizes="(min-width: 1024px) 18rem, 54vw"
-                className="ease-lux size-full object-cover object-[50%_32%] transition-transform duration-[1.2s] group-hover:scale-105"
-              />
-            </div>
+        {/* legibility washes (matching Homepage Hero, with brand plum shade) */}
+        <span aria-hidden="true" className="bg-plum/30 absolute inset-0 mix-blend-multiply" />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 -left-32 size-[46rem] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(96_48_108/0.38),transparent)]"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 max-md:hidden"
+          style={{
+            background: `linear-gradient(to right, rgb(${tone} / 0.85) 0%, rgb(${tone} / 0.42) 52%, transparent 100%)`,
+          }}
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-3/4 md:hidden"
+          style={{
+            background: `linear-gradient(to top, rgb(${tone} / 0.96), rgb(${tone} / 0.55) 45%, transparent)`,
+          }}
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 hidden h-1/3 md:block"
+          style={{
+            background: `linear-gradient(to top, rgb(${tone} / 0.6), rgb(${tone} / 0.1) 50%, transparent)`,
+          }}
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-40"
+          style={{
+            background: `linear-gradient(to bottom, rgb(${tone} / 0.5), transparent)`,
+          }}
+        />
 
-            {/* top-right: cocktail ring close-up */}
-            <div className={`${small} top-[8%] right-[2%] aspect-[4/5] w-[30%] rounded-t-full`}>
-              <Image
-                src={img("H-LR3445")}
-                alt="14K rose-gold cocktail dual finger ring"
-                width={PHOTO.width}
-                height={PHOTO.height}
-                sizes="(min-width: 1024px) 10rem, 30vw"
-                className="ease-lux size-full object-cover object-center transition-transform duration-[1.2s] group-hover:scale-105"
-              />
-            </div>
-
-            {/* bottom-left: 22K necklace */}
-            <div className={`${small} bottom-[2%] left-[2%] aspect-[4/5] w-[35%] rounded-t-full`}>
-              <Image
-                src={img("SRCH2688")}
-                alt="Model wearing a 22K yellow-gold necklace"
-                width={PHOTO.width}
-                height={PHOTO.height}
-                sizes="(min-width: 1024px) 12rem, 35vw"
-                className="ease-lux size-full object-cover object-[50%_20%] transition-transform duration-[1.2s] group-hover:scale-105"
-              />
-            </div>
-
-            {/* tag */}
-            <div className="ah-tag bg-ivory text-ink border-gold/25 absolute right-[6%] bottom-[10%] border px-5 py-3.5 shadow-[0_24px_40px_-22px_rgb(0_0_0/0.7)]">
-              <p className="text-gold-deep text-[0.55rem] font-medium tracking-[0.28em] uppercase">
-                Two purities
-              </p>
-              <p className="font-display mt-0.5 text-2xl leading-tight">14K · 22K</p>
+        {/* copy */}
+        <div className="relative mx-auto flex h-full max-w-7xl items-end px-5 pb-14 md:items-center md:px-10 md:pb-0">
+          <div className="max-w-xl">
+            <p className="ah-fade text-gold-soft flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.32em] uppercase">
+              <span className="bg-gold-soft h-px w-8" aria-hidden="true" />
+              {site.name} · {site.byline}
+            </p>
+            <h1 className="font-display mt-4 text-[clamp(2.8rem,6.6vw,6.2rem)] leading-[0.92] font-light tracking-[-0.01em]">
+              <span className="ah-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
+                <span className="block">Jewels chosen</span>
+              </span>
+              <span className="ah-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
+                <span className="text-gold-soft block italic">to be kept</span>
+              </span>
+            </h1>
+            <p className="ah-fade text-ivory/80 mt-5 max-w-md text-[1.02rem] leading-relaxed">
+              Statement pieces in 14K rose gold and heritage necklaces in 22K yellow gold — shown as
+              they are worn, quoted by code, and ready to try in store.
+            </p>
+            <div className="ah-fade mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href="/products"
+                className="group bg-ivory text-ink hover:bg-gold-soft inline-flex items-center gap-3 px-7 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
+              >
+                Explore products
+                <ArrowIcon className="ease-lux size-4 transition-transform duration-500 group-hover:translate-x-1" />
+              </Link>
+              <Link
+                href="/contact"
+                className="border-ivory/40 hover:border-ivory hover:bg-ivory/10 inline-flex items-center gap-2 border px-6 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
+              >
+                Visit us
+              </Link>
             </div>
           </div>
         </div>
       </div>
-
-      <div
-        aria-hidden="true"
-        className="via-gold-soft/50 absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent to-transparent"
-      />
     </section>
   );
 }
