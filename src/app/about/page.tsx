@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
-import {
-  AboutHero,
-  Manifesto,
-  Journey,
-  Founder,
-  AboutQuote,
-  Promises,
-  Lookbook,
-  AboutInvite,
-} from "./components/AboutSections";
+import AboutHero from "./components/AboutHero";
+import Manifesto from "./components/Manifesto";
+import Journey from "./components/Journey";
+import Founder from "./components/Founder";
+import AboutQuote from "./components/AboutQuote";
+import Promises from "./components/Promises";
+import Lookbook from "./components/Lookbook";
+import AboutInvite from "./components/AboutInvite";
 import { site } from "@/data/site";
 
 const brand = `${site.name} ${site.byline.replace(/^By/, "by")}`;

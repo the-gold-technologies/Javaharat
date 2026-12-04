@@ -100,7 +100,7 @@ export default function ContactHero() {
         />
 
         {/* copy */}
-        <div className="relative mx-auto flex h-full max-w-7xl items-end px-5 pb-12 md:items-center md:px-10 md:pb-0">
+        <div className="relative mx-auto flex h-full max-w-7xl items-end px-5 pb-12 md:items-center md:px-10 md:pt-20 md:pb-0">
           <div className="max-w-xl">
             <p className="ch-fade text-gold-soft flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.32em] uppercase">
               <span className="bg-gold-soft h-px w-8" aria-hidden="true" />

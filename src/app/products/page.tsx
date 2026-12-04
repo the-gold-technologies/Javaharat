@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import Catalogue from "@/components/Catalogue";
-import { ProductsHero, UpClose, Occasions, Pairings } from "./components/ProductSections";
+import ProductsHero from "./components/ProductsHero";
+import UpClose from "./components/UpClose";
+import Pairings from "./components/Pairings";
+import Occasions from "./components/Occasions";
 
 export const metadata: Metadata = {
   title: "Products",
