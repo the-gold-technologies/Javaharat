@@ -10,12 +10,18 @@ export const site = {
   name: "Jvaharat", // (required) Shop / Brand Name
   byline: "By Govind Impex",
   tagline: "Fine Jewellery",
-  established: "", // e.g. "1987" — hidden when empty
+  established: "2007", // first store (Govind Gems and Jewellers, Dadri)
+  founder: "Ankur Garg",
   phone: "+91 00000 00000", // (required)
   whatsapp: "910000000000", // (required) digits only, with country code
   email: "hello@example.com",
-  address: "Shop address, Street, City — PIN", // (required)
+  address: "210 City Center, DB Gupta Road, Karol Bagh, New Delhi", // (required) TODO(client): PIN code
   mapsUrl: "https://maps.google.com", // (required) Google Maps link
+  /**
+   * Exact store pin for the contact-page map. TODO(client): confirm from Google Maps
+   * (right-click the store → copy the "lat, lng" numbers). While null, the map pins the address.
+   */
+  geo: null as { lat: number; lng: number } | null,
   hours: "Mon – Sat · 11:00 am – 8:00 pm · Sunday closed", // (required)
   social: {
     instagram: "https://www.instagram.com/jvaharat/",

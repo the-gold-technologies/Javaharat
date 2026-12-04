@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import ContactHero from "./components/ContactHero";
 import ContactPanel from "./components/ContactPanel";
+import ContactMap from "./components/ContactMap";
 import Visit from "@/components/Visit";
 import Faq from "@/components/Faq";
 import { site } from "@/data/site";
@@ -16,6 +17,7 @@ export default function ContactPage() {
     <PageShell>
       <ContactHero />
       <ContactPanel />
+      <ContactMap />
       <Visit contactStrip={false} />
       <Faq />
     </PageShell>

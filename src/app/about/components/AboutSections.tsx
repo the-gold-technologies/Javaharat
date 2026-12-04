@@ -4,18 +4,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
-import { categories, products, PHOTO, productsHref } from "@/data/products";
+import { products, PHOTO, productsHref } from "@/data/products";
 import { site, whatsappLink, enquiryText } from "@/data/site";
 import { ArrowIcon } from "@/components/icons";
 
 /*
  * About page sections.
- * TODO(client): the "About the Shop" fields on the data sheet (story, USPs,
- * certifications, established year) are still empty. The copy below only states
- * what the site itself shows; swap in the family's own story once received.
+ * Copy follows the client's "About Us — Website Developer Content Pack".
+ * TODO(client): founder portrait and studio photos for the intro/founder sections.
  */
 
 const img = (code: string) => `/products/${code}.jpg`;
+/** "Jvaharat by Govind Impex" */
+const brand = `${site.name} ${site.byline.replace(/^By/, "by")}`;
 
 /* ───────────────────────── Opening (dark) ───────────────────────── */
 
@@ -115,33 +116,42 @@ export function AboutHero() {
           <div className="max-w-xl">
             <p className="ah-fade text-gold-soft flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.32em] uppercase">
               <span className="bg-gold-soft h-px w-8" aria-hidden="true" />
-              {site.name} · {site.byline}
+              Our story
             </p>
             <h1 className="font-display mt-4 text-[clamp(2.8rem,6.6vw,6.2rem)] leading-[0.92] font-light tracking-[-0.01em]">
               <span className="ah-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
-                <span className="block">Jewels chosen</span>
+                <span className="block">Built from</span>
               </span>
               <span className="ah-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
-                <span className="text-gold-soft block italic">to be kept</span>
+                <span className="text-gold-soft block italic">the ground up</span>
+              </span>
+              <span className="sr-only">
+                : nearly two decades of passion, gemological mastery, and honest craftsmanship
               </span>
             </h1>
-            <p className="ah-fade text-ivory/80 mt-5 max-w-md text-[1.02rem] leading-relaxed">
-              Statement pieces in 14K rose gold and heritage necklaces in 22K yellow gold — shown as
-              they are worn, quoted by code, and ready to try in store.
+            <p
+              aria-hidden="true"
+              className="ah-fade font-display text-gold-soft/90 mt-4 max-w-md text-xl leading-snug italic"
+            >
+              Nearly two decades of passion, gemological mastery, and honest craftsmanship.
+            </p>
+            <p className="ah-fade text-ivory/80 mt-4 max-w-md text-[1.02rem] leading-relaxed">
+              From Karol Bagh, New Delhi, {brand} brings IGI-certified, manufacturer-direct diamond
+              jewellery straight to you.
             </p>
             <div className="ah-fade mt-8 flex flex-wrap items-center gap-3">
               <Link
-                href="/products"
-                className="group bg-ivory text-ink hover:bg-gold-soft inline-flex items-center gap-3 px-7 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
+                href="/contact"
+                className="group bg-ivory text-ink hover:bg-gold-soft inline-flex items-center gap-3 px-6 py-4 text-[0.72rem] font-medium tracking-[0.22em] whitespace-nowrap uppercase transition-colors duration-300"
               >
-                Explore products
+                Book consultation
                 <ArrowIcon className="ease-lux size-4 transition-transform duration-500 group-hover:translate-x-1" />
               </Link>
               <Link
-                href="/contact"
-                className="border-ivory/40 hover:border-ivory hover:bg-ivory/10 inline-flex items-center gap-2 border px-6 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
+                href="/products"
+                className="border-ivory/40 hover:border-ivory hover:bg-ivory/10 inline-flex items-center gap-2 border px-6 py-4 text-[0.72rem] font-medium tracking-[0.22em] whitespace-nowrap uppercase transition-colors duration-300"
               >
-                Visit us
+                Explore collection
               </Link>
             </div>
           </div>
@@ -154,18 +164,10 @@ export function AboutHero() {
 /* ───────────────────────── Our name + figures ───────────────────────── */
 
 const figures = [
-  { n: "02", label: "Purities", detail: "14K rose & 22K yellow gold" },
-  {
-    n: String(categories.length).padStart(2, "0"),
-    label: "Collections",
-    detail: "Cocktail rings & necklaces",
-  },
-  {
-    n: String(products.length).padStart(2, "0"),
-    label: "Pieces",
-    detail: "Curated in our catalogue",
-  },
-  { n: "01", label: "Enquiry", detail: "Single code on WhatsApp" },
+  { n: "20", suffix: "", label: "Years", detail: "Nearly two decades in the trade" },
+  { n: "100", suffix: "%", label: "IGI-certified", detail: "Every diamond piece" },
+  { n: "03", suffix: "", label: "Institutes", detail: "Founder's design & gem training" },
+  { n: "01", suffix: "", label: "Studio", detail: "Karol Bagh, New Delhi" },
 ];
 
 export function Manifesto() {
@@ -185,7 +187,7 @@ export function Manifesto() {
             ease: "power2.out",
             scrollTrigger: { trigger: el, start: "top 88%", once: true },
             onUpdate: () => {
-              el.textContent = String(Math.round(v.n)).padStart(2, "0");
+              el.textContent = String(Math.round(v.n)).padStart(2, "0") + (el.dataset.suffix ?? "");
             },
           });
         });
@@ -208,9 +210,12 @@ export function Manifesto() {
         jawāhirāt
       </p>
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-20 px-5 md:px-10 lg:grid-cols-12 lg:gap-10">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 md:px-10 lg:grid-cols-12 lg:gap-10">
         {/* Photo composition */}
-        <div data-reveal className="relative mx-auto w-[min(78vw,24rem)] lg:col-span-5">
+        <div
+          data-reveal
+          className="relative mx-auto w-[min(82vw,26rem)] lg:col-span-5 lg:mx-0 lg:w-full lg:max-w-[26rem]"
+        >
           <div
             aria-hidden="true"
             className="border-gold/45 absolute inset-0 translate-x-4 -translate-y-4 rounded-t-full border"
@@ -239,33 +244,30 @@ export function Manifesto() {
         </div>
 
         {/* Copy + figures */}
-        <div className="lg:col-span-6 lg:col-start-7">
+        <div className="lg:col-span-7">
           <p data-reveal className="eyebrow">
-            Our name
+            A self-made story
           </p>
           <h2
             data-reveal
             className="font-display mt-4 text-[clamp(2.8rem,5vw,4.8rem)] leading-[0.95] font-light"
           >
-            Named for <em className="text-gold-deep">jewels</em>
+            A first-generation journey <em className="text-gold-deep">in fine diamonds</em>
           </h2>
 
-          {/* TODO(client): confirm the meaning of the brand name */}
-          <div data-reveal className="border-gold mt-8 border-l-2 pl-5">
-            <p className="font-display text-2xl italic">
-              jawāhirāt <span className="text-ink/45 text-base not-italic">(n.)</span>
-            </p>
-            <p className="text-ink/60 mt-1 text-sm tracking-wide">jewels · precious stones</p>
-          </div>
-
-          <p data-reveal className="text-ink/70 mt-8 max-w-lg text-[1.05rem] leading-relaxed">
-            Rooted in the word for precious jewels, {site.name} {site.byline.toLowerCase()} brings
-            together contemporary 14K rose-gold pieces and timeless 22K yellow-gold necklaces. Every
-            design is photographed as it is worn and paired with its own code—so you can enquire
-            with complete clarity.
+          <p data-reveal className="text-ink/70 mt-6 max-w-2xl text-[1.02rem] leading-relaxed">
+            Founded by <strong className="text-ink font-medium">{site.founder}</strong>,{" "}
+            <strong className="text-ink font-medium">{brand}</strong> is a first-generation
+            jewellery house built on formal gemological training rather than inherited legacy —
+            earning trust one stone at a time.
+          </p>
+          <p data-reveal className="text-ink/70 mt-4 max-w-2xl text-[1.02rem] leading-relaxed">
+            From our studio at <strong className="text-ink font-medium">{site.address}</strong>, we
+            pair technical stone grading with in-house manufacturing to offer certified diamond
+            jewellery at honest, transparent value.
           </p>
 
-          <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+          <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
             {figures.map((f) => (
               <div
                 key={f.label}
@@ -281,9 +283,11 @@ export function Manifesto() {
                 </dt>
                 <dd
                   data-to={Number(f.n)}
+                  data-suffix={f.suffix}
                   className="mf-num font-display text-gold-soft mt-2 text-5xl leading-none font-light [font-variant-numeric:lining-nums_tabular-nums]"
                 >
                   {f.n}
+                  {f.suffix}
                 </dd>
                 <dd className="text-ivory/65 mt-2 text-xs leading-snug">{f.detail}</dd>
               </div>
@@ -295,7 +299,311 @@ export function Manifesto() {
   );
 }
 
-/* ───────────────────────── What you can expect ───────────────────────── */
+/* ───────────────────────── Our journey (timeline) ───────────────────────── */
+
+// TODO(client): swap the photos for real ones (Dadri store, Karol Bagh office, workshop, launch).
+const milestones = [
+  {
+    year: "2007",
+    place: "Dadri",
+    title: "A first-generation beginning in Dadri",
+    body: `Without a family background in the trade, ${site.founder} stepped into the retail jewellery industry by opening Govind Gems and Jewellers in Dadri (near Greater Noida). Starting from scratch taught us the true value of customer trust, fair pricing, and personal relationships.`,
+    photo: img("DSET1828"),
+    alt: "Model wearing a 22K yellow-gold heritage necklace",
+  },
+  {
+    year: "2011 – 2017",
+    place: "Karol Bagh",
+    title: "Moving to Karol Bagh & mastering loose diamonds",
+    body: "Driven by ambition to grow, we shifted operations to Karol Bagh, New Delhi, focusing on the wholesale loose diamond trade. Competing and succeeding in one of India's most established diamond markets sharpened our stone-sourcing network and quality standards.",
+    photo: img("H-LR2364"),
+    alt: "Hand wearing a stone-set cocktail ring",
+  },
+  {
+    year: "2017",
+    place: "Govind Impex",
+    title: "Diamond jewellery manufacturing",
+    body: "Building on our diamond-sourcing strength, we expanded into full-scale diamond jewellery manufacturing under Govind Impex, pairing technical stone selection with skilled craftsmanship.",
+    photo: img("H-NS355"),
+    alt: "Model wearing a rose-gold ruby necklace",
+  },
+  {
+    year: "2023",
+    place: "The brand",
+    title: `Launching ${brand}`,
+    body: `We launched our dedicated consumer retail brand, ${brand}, connecting our manufacturing expertise directly with modern jewellery buyers seeking certified quality, contemporary designs, and transparent value.`,
+    photo: img("HNS588"),
+    alt: "Model wearing a 14K rose-gold ruby necklace",
+  },
+];
+
+export function Journey() {
+  const root = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
+
+  // the milestone crossing the middle of the screen drives the photo on the left
+  useEffect(() => {
+    const items = root.current?.querySelectorAll<HTMLElement>("[data-step]");
+    if (!items) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries)
+          if (e.isIntersecting) setActive(Number(e.target.getAttribute("data-step")));
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap.from(".jr-rail", {
+          scaleY: 0,
+          transformOrigin: "top",
+          ease: "none",
+          scrollTrigger: { trigger: ".jr-list", start: "top 60%", end: "bottom 55%", scrub: true },
+        });
+      });
+    },
+    { scope: root },
+  );
+
+  const current = milestones[active];
+
+  return (
+    <section
+      ref={root}
+      id="journey"
+      className="bg-plum text-ivory relative scroll-mt-0 overflow-clip py-24 md:py-32"
+    >
+      {/* backdrop: festive-gold photo, deeply washed in plum */}
+      <div aria-hidden="true" className="absolute inset-0">
+        <Image
+          src="/hero/festive-gold.jpg"
+          alt=""
+          width={PHOTO.width}
+          height={PHOTO.height}
+          sizes="100vw"
+          data-parallax="0.15"
+          className="absolute inset-x-0 top-[-10%] h-[120%] w-full object-cover opacity-25 blur-sm"
+        />
+        <span className="bg-plum/80 absolute inset-0" />
+        <span className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(44_21_50)_0%,transparent_18%,transparent_82%,rgb(44_21_50)_100%)]" />
+        <span className="absolute top-1/3 -left-40 size-[44rem] rounded-full bg-[radial-gradient(closest-side,rgb(214_189_138/0.14),transparent)]" />
+      </div>
+      {/* giant year watermark */}
+      <p
+        aria-hidden="true"
+        key={current.year}
+        className="font-display text-ivory/[0.035] pointer-events-none absolute right-6 bottom-[-2.5vw] text-[17vw] leading-none font-light italic select-none motion-safe:animate-[countin_0.9s_cubic-bezier(0.22,1,0.36,1)_both]"
+      >
+        {current.year.slice(0, 4)}
+      </p>
+
+      <div className="relative mx-auto max-w-7xl px-5 md:px-10">
+        <div className="max-w-3xl">
+          <p
+            data-reveal
+            className="text-gold-soft flex items-center gap-3 text-[0.72rem] font-medium tracking-[0.32em] uppercase"
+          >
+            <span className="bg-gold-soft h-px w-8" aria-hidden="true" />
+            Our journey
+          </p>
+          <h2
+            data-reveal
+            className="font-display mt-4 text-[clamp(2.4rem,4.6vw,4.4rem)] leading-[0.98] font-light"
+          >
+            From a small-town store to{" "}
+            <em className="text-gold-soft">certified diamond craftsmanship</em>
+          </h2>
+        </div>
+
+        <div className="mt-16 grid gap-16 md:mt-20 lg:grid-cols-12 lg:gap-10">
+          {/* sticky arch photo (large screens) */}
+          <div className="hidden lg:sticky lg:top-28 lg:col-span-5 lg:block lg:self-start">
+            <div className="relative mx-auto w-full max-w-[24rem]">
+              <div
+                aria-hidden="true"
+                className="border-gold-soft/45 absolute inset-0 translate-x-4 -translate-y-4 rounded-t-full border"
+              />
+              <div className="bg-plum-soft relative aspect-[3/4] overflow-hidden rounded-t-full shadow-[0_40px_70px_-30px_rgb(0_0_0/0.7)]">
+                {milestones.map((m, i) => (
+                  <Image
+                    key={m.year}
+                    src={m.photo}
+                    alt={i === active ? m.alt : ""}
+                    width={PHOTO.width}
+                    height={PHOTO.height}
+                    sizes="24rem"
+                    className={`ease-lux absolute inset-0 size-full object-cover transition-[opacity,scale] duration-[1.1s] ${
+                      i === active ? "scale-100 opacity-100" : "scale-110 opacity-0"
+                    }`}
+                  />
+                ))}
+                <span className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(to_top,rgb(44_21_50/0.85),transparent)]" />
+                <div
+                  key={current.year}
+                  className="absolute inset-x-0 bottom-7 text-center motion-safe:animate-[countin_0.8s_cubic-bezier(0.22,1,0.36,1)_both]"
+                >
+                  <p className="text-gold-soft text-[0.62rem] tracking-[0.3em] uppercase">
+                    {current.place}
+                  </p>
+                  <p className="font-display mt-1 text-4xl font-light italic">{current.year}</p>
+                </div>
+              </div>
+              {/* progress dots */}
+              <div className="mt-8 flex items-center justify-center gap-2" aria-hidden="true">
+                {milestones.map((m, i) => (
+                  <span
+                    key={m.year}
+                    className={`ease-lux h-px transition-all duration-700 ${
+                      i === active ? "bg-gold-soft w-10" : "bg-ivory/25 w-5"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* timeline */}
+          <ol className="jr-list relative lg:col-span-6 lg:col-start-7">
+            <span
+              aria-hidden="true"
+              className="bg-ivory/15 absolute top-3 bottom-3 left-[0.42rem] w-px"
+            />
+            <span
+              aria-hidden="true"
+              className="jr-rail bg-gold-soft absolute top-3 bottom-3 left-[0.42rem] w-px"
+            />
+            {milestones.map((m, i) => (
+              <li
+                key={m.year}
+                data-step={i}
+                data-reveal
+                className="relative pb-16 pl-10 last:pb-0 md:pl-14"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`ease-lux absolute top-2 left-0 size-[0.9rem] rounded-full border-2 transition-colors duration-500 ${
+                    i <= active ? "border-gold-soft bg-gold-soft" : "border-gold-soft bg-plum"
+                  }`}
+                />
+                <p className="flex flex-wrap items-baseline gap-x-3">
+                  <span className="font-display text-gold-soft text-3xl leading-none italic [font-variant-numeric:lining-nums]">
+                    {m.year}
+                  </span>
+                  <span className="text-ivory/45 text-[0.62rem] tracking-[0.28em] uppercase">
+                    {m.place}
+                  </span>
+                </p>
+                {/* inline photo on smaller screens */}
+                <div className="bg-plum-soft relative mt-5 aspect-[4/3] overflow-hidden rounded-t-[10rem] lg:hidden">
+                  <Image
+                    src={m.photo}
+                    alt={m.alt}
+                    width={PHOTO.width}
+                    height={PHOTO.height}
+                    sizes="(min-width: 768px) 80vw, 100vw"
+                    className="absolute inset-0 size-full object-cover object-[50%_25%]"
+                  />
+                </div>
+                <h3 className="font-display mt-4 text-[clamp(1.6rem,2.4vw,2rem)] leading-tight text-balance">
+                  {m.title}
+                </h3>
+                <p className="text-ivory/70 mt-3 leading-relaxed">{m.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────────────────── Founder's credentials ───────────────────────── */
+
+const credentials = [
+  {
+    field: "Jewellery Designing",
+    school: "Jewellery Product Development Centre (JPDC)",
+    place: "Jhandewalan, New Delhi",
+  },
+  {
+    field: "Diamond Grading Diploma",
+    school: "Indian Diamond Institute (IDI)",
+    place: "Surat",
+  },
+  {
+    field: "Gem Identification",
+    school: "Gem Testing Laboratory (GTL)",
+    place: "Jaipur",
+  },
+];
+
+export function Founder() {
+  return (
+    <section id="founder" className="bg-ivory relative scroll-mt-0 overflow-hidden py-24 md:py-32">
+      <div className="mx-auto max-w-7xl px-5 md:px-10">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p data-reveal className="eyebrow">
+              Meet founder {site.founder}
+            </p>
+            <h2
+              data-reveal
+              className="font-display mt-4 text-[clamp(2.6rem,5vw,4.4rem)] leading-[0.98] font-light"
+            >
+              Expertise earned <em className="text-gold-deep">through education</em>
+            </h2>
+          </div>
+          <p
+            data-reveal
+            className="text-ink/70 text-[1.05rem] leading-relaxed lg:col-span-6 lg:col-start-7 lg:self-end"
+          >
+            Entering the jewellery trade as a first-generation founder meant building credibility
+            through formal technical mastery. {site.founder} trained across three of India&apos;s
+            premier jewellery and gemological institutions.
+          </p>
+        </div>
+
+        <ol className="mt-14 grid gap-5 md:grid-cols-3">
+          {credentials.map((c, i) => (
+            <li
+              key={c.field}
+              data-reveal
+              className="group border-gold/30 ease-lux relative overflow-hidden border bg-[#fdfaf5] px-7 pt-8 pb-9 transition-[translate,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_50px_-30px_rgb(44_21_50/0.45)]"
+            >
+              <span
+                aria-hidden="true"
+                className="bg-gold/60 absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 transition-transform duration-700 group-hover:scale-x-100"
+              />
+              <span className="font-display text-gold-deep text-sm italic">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="font-display mt-2 text-[1.85rem] leading-tight">{c.field}</h3>
+              <p className="text-ink/75 mt-4 text-[0.95rem] leading-snug">{c.school}</p>
+              <p className="text-ink/50 mt-1 text-xs tracking-[0.2em] uppercase">{c.place}</p>
+            </li>
+          ))}
+        </ol>
+
+        <p
+          data-reveal
+          className="font-display text-ink/80 border-gold mx-auto mt-14 max-w-3xl border-l-2 pl-6 text-[clamp(1.3rem,2.2vw,1.75rem)] leading-snug italic"
+        >
+          Because our founder is both a trained designer and a certified diamond grader, every piece
+          at {site.name} is crafted with an eye for aesthetics and evaluated at strict technical
+          standards before it ever reaches a client.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────────────────── The Jvaharat promise ───────────────────────── */
 
 const promises: {
   title: string;
@@ -311,47 +619,48 @@ const promises: {
   drop: string;
 }[] = [
   {
-    title: "Every piece, by code",
-    body: "One code per piece — quote it, and we know exactly which one.",
+    title: "IGI-certified diamonds",
+    body: "Each diamond piece is IGI-certified, verifying cut, colour, clarity, and carat weight.",
     photo: img("H-LR3445"),
     alt: "Hands wearing a rose-gold cocktail dual finger ring",
-    caption: "H-LR3445",
-    cta: "Browse by code",
+    caption: "IGI certified",
+    cta: "See the collection",
     href: "/products",
     tilt: -6,
     drop: "lg:mt-0",
   },
   {
-    title: "Photographed as worn",
-    body: "Shown on, not on a stand, so you see its real size and drape.",
+    title: "Direct from maker",
+    body: "In-house manufacturing and direct stone sourcing (GJEPC member) for honest, direct pricing.",
     photo: img("HNS588"),
     alt: "Model wearing a 14K rose-gold necklace",
-    caption: "HNS588",
-    cta: "See the collection",
-    href: "/products",
+    caption: "Maker direct",
+    cta: "Ask today's price",
+    href: whatsappLink(enquiryText()),
+    external: true,
     tilt: 3,
     drop: "lg:mt-28",
   },
   {
-    title: "Priced on the day",
-    body: "Quoted on its weight at the day's gold rate.",
+    title: "Honest & transparent",
+    body: "Built on clarity and customer education — we guide you honestly on every stone and setting.",
     photo: img("DSET233"),
     alt: "Model wearing a 22K yellow-gold necklace",
-    caption: "DSET233",
-    cta: "Ask today's price",
-    href: whatsappLink(enquiryText()),
-    external: true,
+    caption: "In clear view",
+    cta: "Ask us anything",
+    href: "/contact",
     tilt: -3,
     drop: "lg:mt-8",
   },
   {
-    title: "Try before you decide",
-    body: "Send the codes ahead — we'll have them ready to try.",
+    title: "Bespoke customisation",
+    body: "Bespoke rings, necklaces, and bridal pieces crafted to match your personal style and budget.",
     photo: "/hero/choker.jpg",
     alt: "Model wearing a red-stone choker",
-    caption: "Try it on",
-    cta: "Plan a visit",
-    href: "/contact",
+    caption: "Made for you",
+    cta: "Plan a custom piece",
+    href: whatsappLink(`Hello ${site.name}, I'd like to discuss a custom piece.`),
+    external: true,
     tilt: 6,
     drop: "lg:mt-36",
   },
@@ -484,13 +793,13 @@ export function Promises() {
       <div className="relative mx-auto max-w-7xl px-5 md:px-10">
         <div className="mx-auto max-w-2xl text-center">
           <p data-reveal className="eyebrow">
-            What you can expect
+            Why choose {site.name}
           </p>
           <h2
             data-reveal
             className="font-display mt-4 text-[clamp(2.6rem,5vw,4.4rem)] leading-[0.98] font-light"
           >
-            Simple, <em className="text-gold-deep">honest</em> and unhurried
+            The {site.name} <em className="text-gold-deep">promise</em>
           </h2>
           {/* fine gold scalloped border */}
           <div
@@ -555,7 +864,9 @@ export function Promises() {
                     <span className="font-display text-gold-deep text-sm italic">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <h3 className="font-display mt-1 text-[1.85rem] leading-tight">{p.title}</h3>
+                    <h3 className="font-display mt-1 text-[1.55rem] leading-tight whitespace-nowrap">
+                      {p.title}
+                    </h3>
                     <p className="text-ink/65 mt-3 text-[0.95rem] leading-relaxed">{p.body}</p>
                     <Cta
                       href={p.href}
@@ -604,8 +915,7 @@ export function AboutQuote() {
           data-reveal
           className="font-display mt-2 text-[clamp(2rem,4.4vw,3.8rem)] leading-[1.1] font-light"
         >
-          Jewellery is chosen in a moment,{" "}
-          <em className="text-gold-soft">and kept for a lifetime.</em>
+          Earning customer trust, <em className="text-gold-soft">one stone at a time.</em>
         </blockquote>
         <figcaption
           data-reveal
@@ -886,30 +1196,45 @@ export function AboutInvite() {
 
         <div className="mx-auto max-w-xl text-center">
           <p data-reveal className="eyebrow">
-            Come and see
+            Visit our studio
           </p>
           <h2
             data-reveal
             className="font-display mt-4 text-[clamp(2.6rem,5vw,4.4rem)] leading-[0.98] font-light"
           >
-            Find the piece <em className="text-gold-deep">that&apos;s yours</em>
+            Experience brilliance <em className="text-gold-deep">in person</em>
           </h2>
           <p data-reveal className="text-ink/65 mx-auto mt-5 max-w-md">
-            Browse the collection by code, then visit us to try your favourites on.
+            Whether you are celebrating a milestone, shopping for a wedding, or designing a custom
+            piece from scratch, we invite you to visit our studio for a personalised, one-on-one
+            consultation.
           </p>
+          <address data-reveal className="mx-auto mt-6 not-italic">
+            <span className="text-gold-deep block text-[0.65rem] font-medium tracking-[0.28em] uppercase">
+              {brand}
+            </span>
+            <a
+              href={site.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-display hover:text-gold-deep mt-1 inline-block text-xl transition-colors"
+            >
+              {site.address}
+            </a>
+          </address>
           <div data-reveal className="mt-9 flex flex-wrap justify-center gap-3">
             <Link
-              href="/products"
+              href="/contact"
               className="group bg-plum text-ivory hover:bg-gold inline-flex items-center gap-3 px-7 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
             >
-              Explore products
+              Book a visit
               <ArrowIcon className="ease-lux size-4 transition-transform duration-500 group-hover:translate-x-1" />
             </Link>
             <Link
-              href="/contact"
+              href="/products"
               className="border-plum/30 hover:border-plum hover:bg-plum hover:text-ivory inline-flex items-center gap-2 border px-7 py-4 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
             >
-              Contact us
+              Explore products
             </Link>
           </div>
         </div>

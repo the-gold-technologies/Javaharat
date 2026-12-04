@@ -104,7 +104,7 @@ export default function ContactPanel() {
   );
 
   return (
-    <section id="enquire" className="bg-sand/35 scroll-mt-20 py-16 md:py-24">
+    <section id="enquire" className="bg-ivory scroll-mt-20 py-16 md:py-24">
       <div className="mx-auto grid max-w-7xl items-stretch gap-14 px-5 md:px-10 lg:grid-cols-2 lg:gap-0">
         {/* Left column: contact details */}
         <div data-reveal className="flex flex-col lg:pr-14">
@@ -127,7 +127,7 @@ export default function ContactPanel() {
                   className="group flex h-full flex-col"
                 >
                   <span className="flex items-center gap-3">
-                    <span className="bg-ivory text-gold-deep group-hover:bg-plum group-hover:text-gold-soft grid size-10 shrink-0 place-items-center rounded-full transition-colors duration-500">
+                    <span className="bg-sand text-gold-deep group-hover:bg-plum group-hover:text-gold-soft grid size-10 shrink-0 place-items-center rounded-full transition-colors duration-500">
                       <Icon className="size-4" />
                     </span>
                     <span className={label}>{title}</span>
@@ -143,7 +143,7 @@ export default function ContactPanel() {
 
           <div className="mt-auto flex flex-wrap items-center gap-x-10 gap-y-5 pt-10">
             <div className="flex items-center gap-3">
-              <span className="bg-ivory text-gold-deep grid size-10 shrink-0 place-items-center rounded-full">
+              <span className="bg-sand text-gold-deep grid size-10 shrink-0 place-items-center rounded-full">
                 <ClockIcon className="size-4" />
               </span>
               <div>
@@ -165,7 +165,7 @@ export default function ContactPanel() {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={k[0].toUpperCase() + k.slice(1)}
-                          className="border-ink/15 bg-ivory hover:border-plum hover:bg-plum hover:text-ivory grid size-9 place-items-center rounded-full border transition-colors duration-300"
+                          className="border-ink/15 bg-sand/50 hover:border-plum hover:bg-plum hover:text-ivory grid size-9 place-items-center rounded-full border transition-colors duration-300"
                         >
                           <Icon className="size-4" />
                         </a>
@@ -270,9 +270,9 @@ export default function ContactPanel() {
           {match && (
             <div
               aria-live="polite"
-              className="bg-ivory/70 mt-4 inline-flex items-center gap-3 self-start rounded-full py-1.5 pr-5 pl-1.5"
+              className="bg-sand/60 mt-4 inline-flex items-center gap-3 self-start rounded-full py-1.5 pr-5 pl-1.5"
             >
-              <span className="bg-sand relative size-9 shrink-0 overflow-hidden rounded-full">
+              <span className="bg-ivory relative size-9 shrink-0 overflow-hidden rounded-full">
                 <Image
                   src={match.image}
                   alt=""
