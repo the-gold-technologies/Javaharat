@@ -16,6 +16,11 @@ export type Product = {
   image: string;
   /** Original photo file name from the client's Drive folder. */
   photo: string;
+  /**
+   * Extra shots of the same piece (Drive file names, max 2 — 3 photos in all). Each is saved in
+   * /public/products as `<code>-2.jpg`, `<code>-3.jpg`, … in this order.
+   */
+  more?: string[];
 };
 
 export type Category = {
@@ -64,6 +69,7 @@ export const products: Product[] = [
     metal: "14K Rose Gold",
     image: img("H-NS305"),
     photo: "0C0A6588.CR3-2.jpg",
+    more: ["0C0A7123.jpg", "0C0A7182.jpg"],
   },
   {
     code: "H-NS344",
@@ -72,6 +78,7 @@ export const products: Product[] = [
     metal: "14K Rose Gold",
     image: img("H-NS344"),
     photo: "0C0A7082.jpg",
+    more: ["0C0A7067.jpg", "0C0A7110.jpg"],
   },
   {
     code: "HNS550",
@@ -80,6 +87,7 @@ export const products: Product[] = [
     metal: "14K Rose Gold",
     image: img("HNS550"),
     photo: "0C0A7279.jpg",
+    more: ["0C0A7315.jpg", "0C0A7294.jpg"],
   },
   {
     code: "HNS588",
@@ -88,6 +96,7 @@ export const products: Product[] = [
     metal: "14K Rose Gold",
     image: img("HNS588"),
     photo: "0C0A7412.jpg",
+    more: ["0C0A7416.jpg", "0C0A7366.jpg"],
   },
   {
     code: "H-NS355",
@@ -96,6 +105,7 @@ export const products: Product[] = [
     metal: "14K Rose Gold",
     image: img("H-NS355"),
     photo: "0C0A7426.jpg",
+    more: ["0C0A7431.jpg", "0C0A7439.jpg"],
   },
   {
     code: "ONS52",
@@ -104,6 +114,7 @@ export const products: Product[] = [
     metal: "14K Rose Gold",
     image: img("ONS52"),
     photo: "0C0A7533.jpg",
+    more: ["0C0A7482.jpg", "0C0A7494.jpg"],
   },
   {
     code: "HNS597",
@@ -112,6 +123,7 @@ export const products: Product[] = [
     metal: "14K Rose Gold",
     image: img("HNS597"),
     photo: "0C0A7566.jpg",
+    more: ["0C0A7572.jpg", "0C0A7559.jpg"],
   },
   {
     code: "DSET233",
@@ -120,6 +132,7 @@ export const products: Product[] = [
     metal: "22K Yellow Gold",
     image: img("DSET233"),
     photo: "0C0A6701.jpg",
+    more: ["0C0A6703.jpg", "0C0A6712.jpg"],
   },
   {
     code: "SRCH2688",
@@ -128,6 +141,7 @@ export const products: Product[] = [
     metal: "22K Yellow Gold",
     image: img("SRCH2688"),
     photo: "0C0A6719.jpg",
+    more: ["0C0A6762.jpg", "0C0A6765.jpg"],
   },
   {
     code: "DSET1828",
@@ -136,6 +150,7 @@ export const products: Product[] = [
     metal: "22K Yellow Gold",
     image: img("DSET1828"),
     photo: "0C0A6906.jpg",
+    more: ["0C0A6877.jpg", "0C0A6863.jpg"],
   },
   {
     code: "DSET1967",
@@ -144,6 +159,7 @@ export const products: Product[] = [
     metal: "22K Yellow Gold",
     image: img("DSET1967"),
     photo: "0C0A6986.jpg",
+    more: ["0C0A6946.jpg", "0C0A6934.jpg"],
   },
   {
     code: "DSET1985",
@@ -152,7 +168,14 @@ export const products: Product[] = [
     metal: "22K Yellow Gold",
     image: img("DSET1985"),
     photo: "0C0A7044.jpg",
+    more: ["0C0A7030.jpg", "0C0A7009.jpg"],
   },
+];
+
+/** Every photo of a piece, main photo first — used by the card slider and quick view. */
+export const gallery = (p: Product) => [
+  p.image,
+  ...(p.more ?? []).map((_, i) => img(`${p.code}-${i + 2}`)),
 ];
 
 export const categories: Category[] = [

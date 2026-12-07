@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { gsap, Flip, ScrollTrigger } from "@/lib/gsap";
@@ -9,10 +8,11 @@ import {
   categories,
   formatPrice,
   productsHref,
-  PHOTO,
+  gallery,
   type CategoryId,
   type Product,
 } from "@/data/products";
+import { CardPhotos, QuickViewGallery } from "./ProductPhotos";
 import { whatsappLink, enquiryText } from "@/data/site";
 import { getLenis } from "@/lib/lenis";
 import { ArrowIcon, CloseIcon, WhatsAppIcon } from "./icons";
@@ -177,7 +177,7 @@ export default function Catalogue({ perCategory }: { perCategory?: number }) {
           ref={grid}
           className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-14 lg:grid-cols-4"
         >
-          {items.map((p) => {
+          {items.map((p, i) => {
             const visible = filter === "all" || p.category === filter;
             return (
               <li key={p.code} data-card data-flip-id={p.code} className={visible ? "" : "hidden"}>
@@ -188,13 +188,10 @@ export default function Catalogue({ perCategory }: { perCategory?: number }) {
                   aria-label={`View ${p.name}, code ${p.code}`}
                 >
                   <div className="bg-sand relative aspect-[3/4] overflow-hidden">
-                    <Image
-                      src={p.image}
-                      alt=""
-                      width={PHOTO.width}
-                      height={PHOTO.height}
+                    <CardPhotos
+                      images={gallery(p)}
+                      stagger={i}
                       sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-                      className="ease-lux absolute inset-0 size-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.06]"
                     />
                     <span className="bg-ivory/90 absolute top-3 left-3 px-2 py-1 text-[0.62rem] tracking-[0.2em] uppercase backdrop-blur-sm">
                       {p.code}
@@ -238,57 +235,68 @@ export default function Catalogue({ perCategory }: { perCategory?: number }) {
         className="bg-ivory text-ink m-auto max-h-[92dvh] w-[min(64rem,94vw)] max-w-none overflow-auto p-0"
       >
         {active && (
-          <div className="grid md:grid-cols-2">
-            <div className="bg-sand relative aspect-[3/4] md:aspect-auto md:min-h-[36rem]">
-              <Image
-                src={active.image}
-                alt={`${active.name} ${active.code} in ${active.metal}`}
-                width={PHOTO.width}
-                height={PHOTO.height}
-                sizes="(min-width: 768px) 32rem, 94vw"
-                className="absolute inset-0 size-full object-cover"
-              />
-            </div>
-            <div className="relative flex flex-col p-8 md:p-12">
-              <button
-                type="button"
-                onClick={() => setActive(null)}
-                aria-label="Close"
-                className="hover:bg-sand absolute top-4 right-4 grid size-10 place-items-center rounded-full transition-colors"
-              >
-                <CloseIcon className="size-5" />
-              </button>
-              <p className="eyebrow">{categories.find((c) => c.id === active.category)?.name}</p>
-              <h3 className="font-display mt-4 text-4xl leading-tight font-light md:text-5xl">
-                {active.name}
-              </h3>
-              <dl className="divide-ink/10 border-ink/10 mt-8 divide-y border-y text-sm">
-                {[
-                  ["Product code", active.code],
-                  ["Metal & purity", active.metal],
-                  ["Price", formatPrice(active.price)],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex justify-between py-3.5">
-                    <dt className="text-stone">{k}</dt>
-                    <dd className="font-medium">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="text-ink/65 mt-6 text-sm leading-relaxed">
-                Send us this code on WhatsApp for the current price, gross weight and availability,
-                or to arrange a viewing.
-              </p>
-              <a
-                href={whatsappLink(enquiryText(active.code, active.name))}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-plum text-ivory hover:bg-gold mt-auto inline-flex items-center justify-center gap-3 px-6 py-4 text-sm tracking-wide transition-colors max-md:mt-8"
-              >
-                <WhatsAppIcon className="size-4" />
-                Enquire about {active.code}
-              </a>
-            </div>
-          </div>
+          <QuickViewGallery
+            key={active.code}
+            images={gallery(active)}
+            alt={`${active.name} ${active.code} in ${active.metal}`}
+          >
+            {({ photo, thumbs }) => (
+              <div className="grid md:grid-cols-2">
+                <div className="bg-sand relative aspect-[3/4] md:aspect-auto md:min-h-[36rem]">
+                  {photo}
+                </div>
+                <div className="relative flex flex-col p-8 md:p-12">
+                  <button
+                    type="button"
+                    onClick={() => setActive(null)}
+                    aria-label="Close"
+                    className="hover:bg-sand absolute top-4 right-4 grid size-10 place-items-center rounded-full transition-colors"
+                  >
+                    <CloseIcon className="size-5" />
+                  </button>
+                  <p className="eyebrow">
+                    {categories.find((c) => c.id === active.category)?.name}
+                  </p>
+                  <h3 className="font-display mt-4 text-4xl leading-tight font-light md:text-5xl">
+                    {active.name}
+                  </h3>
+                  <dl className="divide-ink/10 border-ink/10 mt-8 divide-y border-y text-sm">
+                    {[
+                      ["Product code", active.code],
+                      ["Metal & purity", active.metal],
+                      ["Price", formatPrice(active.price)],
+                    ].map(([k, v]) => (
+                      <div key={k} className="flex justify-between py-3.5">
+                        <dt className="text-stone">{k}</dt>
+                        <dd className="font-medium">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {thumbs && (
+                    <div className="mt-6">
+                      <p className="text-stone mb-3 text-xs tracking-[0.2em] uppercase">
+                        More views
+                      </p>
+                      {thumbs}
+                    </div>
+                  )}
+                  <p className="text-ink/65 mt-6 text-sm leading-relaxed md:mb-8">
+                    Send us this code on WhatsApp for the current price, gross weight and
+                    availability, or to arrange a viewing.
+                  </p>
+                  <a
+                    href={whatsappLink(enquiryText(active.code, active.name))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-plum text-ivory hover:bg-gold mt-auto inline-flex items-center justify-center gap-3 px-6 py-4 text-sm tracking-wide transition-colors max-md:mt-8"
+                  >
+                    <WhatsAppIcon className="size-4" />
+                    Enquire about {active.code}
+                  </a>
+                </div>
+              </div>
+            )}
+          </QuickViewGallery>
         )}
       </dialog>
     </section>
