@@ -53,7 +53,7 @@ export default function SeoManagerClient({
       <ul className="grid gap-4 sm:grid-cols-3">
         <li className={`${ui.card} flex items-center gap-4 p-5`}>
           <span className="bg-plum/8 text-plum grid size-11 shrink-0 place-items-center rounded-2xl">
-            <Icons.seo className="size-5" />
+            <Icons.globe className="size-5" />
           </span>
           <div>
             <p className="font-display text-ink text-3xl leading-none font-medium">{rows.length}</p>
@@ -73,12 +73,10 @@ export default function SeoManagerClient({
         </li>
         <li className={`${ui.card} flex items-center gap-4 p-5`}>
           <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-amber-50 text-amber-700">
-            <Icons.alert className="size-5" />
+            <Icons.fileText className="size-5" />
           </span>
           <div>
-            <p className="font-display text-ink text-3xl leading-none font-medium">
-              {descsActive}
-            </p>
+            <p className="font-display text-ink text-3xl leading-none font-medium">{descsActive}</p>
             <p className="text-ink/55 mt-1 text-xs">Meta Descriptions Active</p>
           </div>
         </li>
@@ -119,7 +117,7 @@ export default function SeoManagerClient({
                 const hasTitle = row.title.trim().length > 0;
                 const hasDesc = row.description.trim().length > 0;
                 return (
-                  <tr key={row.key} className="transition-colors hover:bg-ivory/40">
+                  <tr key={row.key} className="hover:bg-ivory/40 transition-colors">
                     <td className="text-ink/45 px-4 py-4 text-xs font-medium">{idx + 1}</td>
                     <td className="px-4 py-4">
                       <Link
@@ -134,9 +132,7 @@ export default function SeoManagerClient({
                         <Badge tone={hasTitle ? "good" : "warn"}>
                           TITLE {hasTitle ? "✓" : "—"}
                         </Badge>
-                        <Badge tone={hasDesc ? "good" : "warn"}>
-                          DESC {hasDesc ? "✓" : "—"}
-                        </Badge>
+                        <Badge tone={hasDesc ? "good" : "warn"}>DESC {hasDesc ? "✓" : "—"}</Badge>
                       </div>
                     </td>
                     <td className="px-4 py-4">

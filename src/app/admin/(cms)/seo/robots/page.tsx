@@ -17,11 +17,7 @@ export default async function RobotsAdminPage() {
         title="Sitemap & Robots.txt"
         description="Configure search engine crawler visibility, robots rules, and dynamic sitemap options."
         actions={
-          <button
-            type="submit"
-            form="robots-form"
-            className={`${ui.btn} ${ui.primary} px-7`}
-          >
+          <button type="submit" form="robots-form" className={`${ui.btn} ${ui.primary} px-7`}>
             Save changes
           </button>
         }

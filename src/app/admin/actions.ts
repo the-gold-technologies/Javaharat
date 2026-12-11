@@ -61,7 +61,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
     return { error: "Please enter a valid email address.", at: Date.now() };
   if (!password) return { error: "Please enter your password.", at: Date.now() };
 
-  if (!credentialsMatch(email, password)) {
+  if (!(await credentialsMatch(email, password))) {
     recordFailure(ip);
     return { error: "Wrong email or password.", at: Date.now() };
   }

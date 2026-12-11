@@ -22,10 +22,7 @@ export function CatalogProvider({
   heroTag?: HeroTag;
   children: ReactNode;
 }) {
-  const value = useMemo(
-    () => ({ products, categories, heroTag }),
-    [products, categories, heroTag],
-  );
+  const value = useMemo(() => ({ products, categories, heroTag }), [products, categories, heroTag]);
   return <CatalogContext value={value}>{children}</CatalogContext>;
 }
 

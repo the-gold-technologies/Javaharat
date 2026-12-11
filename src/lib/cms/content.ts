@@ -4,7 +4,15 @@ import type { Metadata } from "next";
 import type { Category, CategoryId, Product } from "@/data/products";
 import type { PageSeo as PageSeoRow, Product as ProductRow } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { emptySeo, heroTags, pageInfo, pageKeys, type HeroTag, type PageKey, type PageSeo } from "./types";
+import {
+  emptySeo,
+  heroTags,
+  pageInfo,
+  pageKeys,
+  type HeroTag,
+  type PageKey,
+  type PageSeo,
+} from "./types";
 
 /**
  * Read side of the CMS for the public site. Content lives in PostgreSQL (Prisma, see

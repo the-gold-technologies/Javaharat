@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import type { CrawlConfig } from "@/lib/cms/content";
 import { useToast } from "../../../components/Toast";
@@ -8,7 +7,6 @@ import { Icons, ui } from "../../../components/ui";
 import { saveCrawlConfig } from "./actions";
 
 export default function RobotsForm({ initial }: { initial: CrawlConfig }) {
-  const router = useRouter();
   const toast = useToast();
   const xmlInputRef = useRef<HTMLInputElement>(null);
   const txtInputRef = useRef<HTMLInputElement>(null);
@@ -55,7 +53,7 @@ export default function RobotsForm({ initial }: { initial: CrawlConfig }) {
     startTransition(async () => {
       try {
         await saveCrawlConfig({ sitemapEnabled, sitemapCustomContent, robotsTxt });
-        router.push(`/admin/seo?saved=${encodeURIComponent("Sitemap & Robots.txt")}`);
+        toast.success("Sitemap & Robots.txt settings saved.");
       } catch {
         toast.error("Could not save settings. Please try again.");
       }
@@ -84,7 +82,7 @@ export default function RobotsForm({ initial }: { initial: CrawlConfig }) {
             target="_blank"
             rel="noopener noreferrer"
             title="Inspect live sitemap.xml"
-            className="border-ink/12 bg-ivory/60 text-ink hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-semibold transition-all"
+            className="border-ink/12 bg-ivory/60 text-ink inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-semibold transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
           >
             <Icons.check className="size-4 text-emerald-600" />
             <span>sitemap.xml</span>
@@ -96,7 +94,7 @@ export default function RobotsForm({ initial }: { initial: CrawlConfig }) {
             target="_blank"
             rel="noopener noreferrer"
             title="Inspect live robots.txt"
-            className="border-ink/12 bg-ivory/60 text-ink hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-semibold transition-all"
+            className="border-ink/12 bg-ivory/60 text-ink inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-semibold transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
           >
             <Icons.check className="size-4 text-emerald-600" />
             <span>robots.txt</span>
@@ -109,7 +107,7 @@ export default function RobotsForm({ initial }: { initial: CrawlConfig }) {
       <section className={`${ui.card} space-y-5 p-6 sm:p-7`}>
         <div className="flex items-start gap-3.5">
           <span className="bg-plum/8 text-plum grid size-10 shrink-0 place-items-center rounded-2xl">
-            <Icons.seo className="size-5" />
+            <Icons.globe className="size-5" />
           </span>
           <div>
             <h2 className="font-display text-2xl">Sitemap Options</h2>
@@ -199,7 +197,7 @@ export default function RobotsForm({ initial }: { initial: CrawlConfig }) {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3.5">
             <span className="bg-plum/8 text-plum grid size-10 shrink-0 place-items-center rounded-2xl">
-              <Icons.edit className="size-5" />
+              <Icons.fileText className="size-5" />
             </span>
             <h2 className="font-display text-2xl">Robots.txt Rules</h2>
           </div>

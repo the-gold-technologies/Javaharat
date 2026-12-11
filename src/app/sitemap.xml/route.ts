@@ -1,8 +1,7 @@
 import { getAllSeo, getCategories, getCrawlConfig } from "@/lib/cms/content";
 import { pageInfo, pageKeys } from "@/lib/cms/types";
 
-const escXml = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escXml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export async function GET() {
   const cfg = await getCrawlConfig();

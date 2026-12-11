@@ -1,10 +1,11 @@
 /**
- * Fills an empty CMS database with the launch catalogue and the pages' original SEO.
- * Safe to run again: it never overwrites what has been edited in the CMS.
+ * Resets the CMS database to default launch data (collections, products, SEO,
+ * sitemap/robots config, and the default admin user from .env).
  *
- *   npm run db:seed
+ *   npm run seed
  */
 import "dotenv/config";
+import { randomBytes, scryptSync } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { categories, seedProducts } from "../src/data/products";
@@ -97,42 +98,45 @@ const cloudinaryImages: Record<string, string[]> = {
 };
 
 async function main() {
-  if ((await db.category.count()) === 0) {
-    await db.category.createMany({
-      data: categories.map((c, i) => ({
-        id: c.id,
-        name: c.name,
-        line: c.line,
-        cover: cloudinaryCovers[c.id] ?? c.cover,
-        position: i,
-      })),
-    });
-    console.log(`Added ${categories.length} collections.`);
-  } else {
-    console.log("Collections already present — left as they are.");
-  }
+  await db.$transaction([
+    db.product.deleteMany(),
+    db.category.deleteMany(),
+    db.pageSeo.deleteMany(),
+    db.siteCrawlConfig.deleteMany(),
+    db.adminUser.deleteMany(),
+    db.activity.deleteMany(),
+    db.contactEnquiry.deleteMany(),
+  ]);
+  console.log("Cleared existing database records.");
 
-  if ((await db.product.count()) === 0) {
-    const covers = new Set(Object.values(cloudinaryCovers));
-    await db.product.createMany({
-      data: seedProducts.map((p, i) => {
-        const images = cloudinaryImages[p.code] ?? [p.image, ...(p.more ?? [])];
-        return {
-          code: p.code,
-          name: p.name,
-          category: p.category,
-          metal: p.metal,
-          price: p.price ?? null,
-          images,
-          position: i,
-          menuFeatured: covers.has(images[0]),
-        };
-      }),
-    });
-    console.log(`Added ${seedProducts.length} products.`);
-  } else {
-    console.log("Products already present — left as they are.");
-  }
+  await db.category.createMany({
+    data: categories.map((c, i) => ({
+      id: c.id,
+      name: c.name,
+      line: c.line,
+      cover: cloudinaryCovers[c.id] ?? c.cover,
+      position: i,
+    })),
+  });
+  console.log(`Added ${categories.length} collections.`);
+
+  const covers = new Set(Object.values(cloudinaryCovers));
+  await db.product.createMany({
+    data: seedProducts.map((p, i) => {
+      const images = cloudinaryImages[p.code] ?? [p.image, ...(p.more ?? [])];
+      return {
+        code: p.code,
+        name: p.name,
+        category: p.category,
+        metal: p.metal,
+        price: p.price ?? null,
+        images,
+        position: i,
+        menuFeatured: covers.has(images[0]),
+      };
+    }),
+  });
+  console.log(`Added ${seedProducts.length} products.`);
 
   const seo = await db.pageSeo.createMany({
     data: pageKeys.map((page) => {
@@ -154,21 +158,34 @@ async function main() {
         bodyScripts: s.bodyScripts,
       };
     }),
-    skipDuplicates: true,
   });
   console.log(`Added SEO for ${seo.count} page(s).`);
 
-  if ((await db.siteCrawlConfig.count()) === 0) {
-    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-    await db.siteCrawlConfig.create({
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  await db.siteCrawlConfig.create({
+    data: {
+      id: "default",
+      sitemapEnabled: true,
+      includeProducts: true,
+      robotsTxt: `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${siteUrl}/sitemap.xml`,
+    },
+  });
+  console.log("Added default Sitemap & Robots.txt config.");
+
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (email && password) {
+    const salt = randomBytes(16).toString("hex");
+    const passwordHash = `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
+    await db.adminUser.create({
       data: {
-        id: "default",
-        sitemapEnabled: true,
-        includeProducts: true,
-        robotsTxt: `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${siteUrl}/sitemap.xml`,
+        name: "Jvaharat Admin",
+        email,
+        passwordHash,
+        tokenVersion: 1,
       },
     });
-    console.log("Added default Sitemap & Robots.txt config.");
+    console.log(`Added default admin user (${email}).`);
   }
 }
 

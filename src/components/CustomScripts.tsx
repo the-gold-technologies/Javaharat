@@ -67,17 +67,9 @@ export function HeadScripts({
       )}
       {custom.map((s, i) =>
         s.src ? (
-          <script
-            key={`head-src-${i}`}
-            src={s.src}
-            async={s.async}
-            defer={s.defer}
-          />
+          <script key={`head-src-${i}`} src={s.src} async={s.async} defer={s.defer} />
         ) : (
-          <script
-            key={`head-inline-${i}`}
-            dangerouslySetInnerHTML={{ __html: s.body }}
-          />
+          <script key={`head-inline-${i}`} dangerouslySetInnerHTML={{ __html: s.body }} />
         ),
       )}
     </>
@@ -85,13 +77,7 @@ export function HeadScripts({
 }
 
 /** Rendered inside <body> (before </body>) for GTM noscript and custom footer/body scripts. */
-export function BodyScripts({
-  gtmId,
-  bodyScripts,
-}: {
-  gtmId?: string;
-  bodyScripts?: string;
-}) {
+export function BodyScripts({ gtmId, bodyScripts }: { gtmId?: string; bodyScripts?: string }) {
   const gtm = gtmId?.trim();
   const custom = bodyScripts ? parseScripts(bodyScripts) : [];
 

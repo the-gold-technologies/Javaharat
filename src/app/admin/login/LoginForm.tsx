@@ -67,7 +67,7 @@ export default function LoginForm({ next }: { next: string }) {
         <label htmlFor="password" className={ui.label}>
           Password
         </label>
-        <div className="relative">
+        <div className="relative mt-2">
           <input
             id="password"
             name="password"
@@ -80,14 +80,14 @@ export default function LoginForm({ next }: { next: string }) {
               if (invalid.password) setInvalid((x) => ({ ...x, password: false }));
             }}
             aria-invalid={invalid.password || undefined}
-            className={`${ui.input} pr-11`}
+            className={`${ui.input} !mt-0 pr-11`}
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             title={showPassword ? "Hide password" : "Show password"}
-            className="text-ink/45 hover:text-ink absolute top-1/2 right-2 mt-1 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full transition-colors"
+            className="text-ink/45 hover:text-ink absolute top-1/2 right-2 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full transition-colors"
           >
             {showPassword ? <Icons.eyeOff className="size-4" /> : <Icons.eye className="size-4" />}
           </button>

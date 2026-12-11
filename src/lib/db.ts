@@ -11,6 +11,13 @@ function createClient() {
   return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 }
 
-export const db = globalForPrisma.prisma ?? createClient();
+const cached = globalForPrisma.prisma;
+const hasLatestModels =
+  cached != null &&
+  "adminUser" in cached &&
+  "siteCrawlConfig" in cached &&
+  "contactEnquiry" in cached;
+
+export const db = hasLatestModels ? cached : createClient();
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;

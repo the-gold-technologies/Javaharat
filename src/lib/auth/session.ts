@@ -5,9 +5,9 @@
  * The signing key includes ADMIN_PASSWORD, so changing the password signs everyone out.
  */
 export const SESSION_COOKIE = "jv_admin";
-export const SESSION_HOURS = 12;
+export const SESSION_HOURS = 15 * 24; // 15 days
 
-type Payload = { u: string; exp: number };
+type Payload = { u: string; exp: number; v?: number };
 
 const enc = new TextEncoder();
 
@@ -23,13 +23,14 @@ const fromB64url = (s: string) =>
 /** Null when admin login isn't configured: then nobody can sign in. */
 function secretMaterial() {
   const secret = process.env.ADMIN_SESSION_SECRET;
-  const password = process.env.ADMIN_PASSWORD;
-  if (!secret || secret.length < 32 || !password) return null;
-  return `${secret}\u0000${password}`;
+  if (!secret || secret.length < 32) return null;
+  return secret;
 }
 
 export const authConfigured = () =>
-  secretMaterial() != null && !!process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  secretMaterial() != null &&
+  !!process.env.ADMIN_EMAIL?.trim().toLowerCase() &&
+  !!process.env.ADMIN_PASSWORD;
 
 async function hmacKey() {
   const material = secretMaterial();
@@ -43,17 +44,19 @@ async function hmacKey() {
   );
 }
 
-export async function createSessionToken(username: string) {
+export async function createSessionToken(username: string, version = 1) {
   const key = await hmacKey();
   if (!key) throw new Error("Admin login is not configured.");
-  const payload: Payload = { u: username, exp: Date.now() + SESSION_HOURS * 3600_000 };
+  const payload: Payload = { u: username, exp: Date.now() + SESSION_HOURS * 3600_000, v: version };
   const body = b64url(enc.encode(JSON.stringify(payload)));
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(body)));
   return `${body}.${b64url(sig)}`;
 }
 
-/** The signed-in username, or null for a missing, forged or expired token. */
-export async function verifySessionToken(token: string | undefined | null) {
+/** Verifies signature and expiry, returning `{ u, v }` or null. */
+export async function verifySessionPayload(
+  token: string | undefined | null,
+): Promise<{ u: string; v: number } | null> {
   if (!token) return null;
   const key = await hmacKey();
   const [body, sig] = token.split(".");
@@ -62,10 +65,16 @@ export async function verifySessionToken(token: string | undefined | null) {
     const ok = await crypto.subtle.verify("HMAC", key, fromB64url(sig), enc.encode(body));
     if (!ok) return null;
     const p = JSON.parse(new TextDecoder().decode(fromB64url(body))) as Payload;
-    if (typeof p.exp !== "number" || p.exp < Date.now()) return null;
-    if (p.u !== process.env.ADMIN_EMAIL?.trim().toLowerCase()) return null;
-    return p.u;
+    if (typeof p.exp !== "number" || p.exp < Date.now() || typeof p.u !== "string" || !p.u)
+      return null;
+    return { u: p.u, v: typeof p.v === "number" ? p.v : 1 };
   } catch {
     return null;
   }
+}
+
+/** The signed-in username, or null for a missing, forged or expired token. */
+export async function verifySessionToken(token: string | undefined | null) {
+  const p = await verifySessionPayload(token);
+  return p ? p.u : null;
 }

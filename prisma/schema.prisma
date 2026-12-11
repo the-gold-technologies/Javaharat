@@ -88,3 +88,12 @@ model SiteCrawlConfig {
   robotsTxt            String   @default("")
   updatedAt            DateTime @updatedAt
 }
+
+model AdminUser {
+  id           String   @id @default("default")
+  name         String   @default("Jvaharat Admin")
+  email        String
+  passwordHash String
+  tokenVersion Int      @default(1)
+  updatedAt    DateTime @updatedAt
+}

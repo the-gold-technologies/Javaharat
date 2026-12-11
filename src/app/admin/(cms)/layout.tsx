@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import AdminNav from "./AdminNav";
+import PageTransition from "../components/PageTransition";
 
 /** Every CMS page reads the session and the database at request time. */
 export const instant = false;
@@ -18,7 +19,7 @@ export default function CmsLayout({ children }: { children: ReactNode }) {
               </div>
             }
           >
-            {children}
+            <PageTransition>{children}</PageTransition>
           </Suspense>
         </div>
       </main>

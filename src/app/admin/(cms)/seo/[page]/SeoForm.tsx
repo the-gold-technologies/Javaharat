@@ -117,7 +117,7 @@ export default function SeoForm({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-start gap-3.5">
           <span className="bg-plum/8 text-plum grid size-10 shrink-0 place-items-center rounded-2xl">
-            <Icons.seo className="size-5" />
+            <Icons.braces className="size-5" />
           </span>
           <div>
             <h2 className="font-display text-2xl">Structured Data (JSON-LD)</h2>
@@ -187,7 +187,7 @@ export default function SeoForm({
             <section className={`${ui.card} space-y-5 p-6 sm:p-7`}>
               <div className="flex items-center gap-3.5">
                 <span className="bg-plum/8 text-plum grid size-10 shrink-0 place-items-center rounded-2xl">
-                  <Icons.seo className="size-5" />
+                  <Icons.globe className="size-5" />
                 </span>
                 <h2 className="font-display text-2xl">General Identity</h2>
               </div>
@@ -318,7 +318,7 @@ export default function SeoForm({
           <section className={`${ui.card} space-y-5 p-6 sm:p-7`}>
             <div className="flex items-center gap-3.5">
               <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-amber-50 text-amber-700">
-                <Icons.alert className="size-5" />
+                <Icons.code className="size-5" />
               </span>
               <div>
                 <h2 className="font-display text-2xl">Custom Code Injection</h2>

@@ -98,8 +98,9 @@ export default function AdminNav() {
                     onClick={() => setOpen(false)}
                     className={`block rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
                       pathname === "/admin/seo" ||
-                      (pathname.startsWith("/admin/seo/") && !pathname.startsWith("/admin/seo/robots"))
-                        ? "bg-white/10 text-gold-soft"
+                      (pathname.startsWith("/admin/seo/") &&
+                        !pathname.startsWith("/admin/seo/robots"))
+                        ? "text-gold-soft bg-white/10"
                         : "text-ivory/65 hover:bg-white/6 hover:text-white"
                     }`}
                   >
@@ -113,7 +114,7 @@ export default function AdminNav() {
                     onClick={() => setOpen(false)}
                     className={`block rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
                       pathname.startsWith("/admin/seo/robots")
-                        ? "bg-white/10 text-gold-soft"
+                        ? "text-gold-soft bg-white/10"
                         : "text-ivory/65 hover:bg-white/6 hover:text-white"
                     }`}
                   >
@@ -122,6 +123,24 @@ export default function AdminNav() {
                 </li>
               </ul>
             )}
+          </li>
+
+          <li>
+            <Link
+              href="/admin/settings"
+              aria-current={active("/admin/settings") ? "page" : undefined}
+              onClick={() => setOpen(false)}
+              className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                active("/admin/settings")
+                  ? "bg-white/12 text-white shadow-[inset_3px_0_0_var(--color-gold-soft)]"
+                  : "text-ivory/65 hover:bg-white/6 hover:text-white"
+              }`}
+            >
+              <Icons.settings
+                className={`size-5 ${active("/admin/settings") ? "text-gold-soft" : ""}`}
+              />
+              Settings
+            </Link>
           </li>
         </ul>
 
