@@ -29,11 +29,16 @@ const log = (text: string) => db.activity.create({ data: { text } });
 async function cleanUpImages(candidates: string[]) {
   const urls = candidates.filter((u) => u.startsWith("https://"));
   if (!urls.length) return;
-  const [products, pages] = await Promise.all([
+  const [products, pages, categories] = await Promise.all([
     db.product.findMany({ where: { images: { hasSome: urls } }, select: { images: true } }),
     db.pageSeo.findMany({ where: { ogImage: { in: urls } }, select: { ogImage: true } }),
+    db.category.findMany({ where: { cover: { in: urls } }, select: { cover: true } }),
   ]);
-  const inUse = new Set([...products.flatMap((p) => p.images), ...pages.map((p) => p.ogImage)]);
+  const inUse = new Set([
+    ...products.flatMap((p) => p.images),
+    ...pages.map((p) => p.ogImage),
+    ...categories.map((c) => c.cover),
+  ]);
   await destroyImages(urls.filter((u) => !inUse.has(u)));
 }
 
@@ -241,7 +246,7 @@ export async function deleteCategory(
         : `Deleted collection ${row.name}`,
     );
     updateTag(CMS_TAG);
-    await cleanUpImages(victims.flatMap((v) => v.images));
+    await cleanUpImages([row.cover, ...victims.flatMap((v) => v.images)]);
     return { ok: true, unassigned: 0, deletedProducts: victims.length };
   }
 
@@ -260,6 +265,7 @@ export async function deleteCategory(
       : `Deleted collection ${row.name}`,
   );
   updateTag(CMS_TAG);
+  await cleanUpImages([row.cover]);
   return { ok: true, unassigned: inUse, deletedProducts: 0 };
 }
 
