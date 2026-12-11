@@ -3,12 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
-import {
-  categoryName,
-  formatPrice,
-  metalSuggestions,
-  type Category,
-} from "@/data/products";
+import { categoryName, formatPrice, metalSuggestions, type Category } from "@/data/products";
 import { saveProduct, type FormState } from "../../actions";
 import CustomSelect, { type SelectOption } from "../../components/CustomSelect";
 import ImageUpload from "../../components/ImageUpload";

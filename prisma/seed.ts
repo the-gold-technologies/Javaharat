@@ -15,6 +15,87 @@ const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
 });
 
+const cloudinaryCovers: Record<string, string> = {
+  rings:
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965334/kokalachi/products/hhpbg7zlxn6qbwbdqumm.webp",
+  "rose-necklaces":
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965326/kokalachi/products/y2g9jydatsyc6drnqwsf.webp",
+  "gold-necklaces":
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965331/kokalachi/products/emtjbgh7p0e8w9yfhaei.webp",
+};
+
+const cloudinaryImages: Record<string, string[]> = {
+  "H-LR3445": [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965334/kokalachi/products/hhpbg7zlxn6qbwbdqumm.webp",
+  ],
+  "H-LR2364": [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965336/kokalachi/products/zcjp7hsebq07cwereepc.webp",
+  ],
+  ALR619: [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965337/kokalachi/products/zwg4tugq6jtt9ofdlvhe.webp",
+  ],
+  "H-NS305": [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965287/kokalachi/products/qbf7fqgqtavv5phmvdjb.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965289/kokalachi/products/pysth1znlvoycswstr6b.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965291/kokalachi/products/mwywslsdpwkdus69dzwh.webp",
+  ],
+  "H-NS344": [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965292/kokalachi/products/djgbry2zmipiyozlg7jk.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965294/kokalachi/products/c4td8vrro0fybbces5km.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965295/kokalachi/products/mbwrj61vjfjvaske3i8v.webp",
+  ],
+  HNS550: [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965296/kokalachi/products/jx921rbtudo59wzxutxi.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965296/kokalachi/products/dd2mddsfmdjobvoahf4k.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965297/kokalachi/products/xuhl1q1vjhrybvu87au6.webp",
+  ],
+  HNS588: [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965299/kokalachi/products/e1hsttoiubkjhjr3aaff.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965300/kokalachi/products/zcdrp6qe2cy0iate8ym1.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965301/kokalachi/products/v9osulx3otj577pqqun4.webp",
+  ],
+  "H-NS355": [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965326/kokalachi/products/y2g9jydatsyc6drnqwsf.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965328/kokalachi/products/rbd7yd34z6pofoldfpku.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965329/kokalachi/products/odlmtrqdzx3tbxf5kftl.webp",
+  ],
+  ONS52: [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965302/kokalachi/products/uxcuj0rykuwqi7gm75by.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965303/kokalachi/products/zgiisf020ktpfcnkixho.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965304/kokalachi/products/ubnpvielscxaqw0djree.webp",
+  ],
+  HNS597: [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965305/kokalachi/products/mfwu5hifgwyve1lprcet.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965306/kokalachi/products/bavzouztro6fuuewdgti.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965309/kokalachi/products/llcfkaxarmqpte1mt3io.webp",
+  ],
+  DSET233: [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965312/kokalachi/products/dnov7ikhofqgl0varbjm.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965314/kokalachi/products/xcsuwzxi4mvbcztfkcfl.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965316/kokalachi/products/v5zlihob9rtiuyh4ccza.webp",
+  ],
+  SRCH2688: [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965331/kokalachi/products/emtjbgh7p0e8w9yfhaei.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965332/kokalachi/products/tidvliriaocn36y8lbkl.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965333/kokalachi/products/zsvd84x3ge6ghsfbmdkb.webp",
+  ],
+  DSET1828: [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965317/kokalachi/products/ml3zhndbj3oihs1m1rtu.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965318/kokalachi/products/aurbqghz4oakktob3oe2.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965319/kokalachi/products/cx9venoee7pnw1skjou3.webp",
+  ],
+  DSET1967: [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965320/kokalachi/products/gfbad66fjadzleffeph8.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965321/kokalachi/products/wgov0gtonfyt3tnbnmbf.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965322/kokalachi/products/ybaxklgaqaumcooc3d1l.webp",
+  ],
+  DSET1985: [
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965323/kokalachi/products/lp3yo7ax4o1h47wzliss.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965324/kokalachi/products/vsvib3chloh4zrdvqvy2.webp",
+    "https://res.cloudinary.com/dpa93copz/image/upload/v1796965325/kokalachi/products/xjsvi20iulefglmmcegq.webp",
+  ],
+};
+
 async function main() {
   if ((await db.category.count()) === 0) {
     await db.category.createMany({
@@ -22,7 +103,7 @@ async function main() {
         id: c.id,
         name: c.name,
         line: c.line,
-        cover: c.cover,
+        cover: cloudinaryCovers[c.id] ?? c.cover,
         position: i,
       })),
     });
@@ -32,18 +113,21 @@ async function main() {
   }
 
   if ((await db.product.count()) === 0) {
-    const covers = new Set(categories.map((c) => c.cover));
+    const covers = new Set(Object.values(cloudinaryCovers));
     await db.product.createMany({
-      data: seedProducts.map((p, i) => ({
-        code: p.code,
-        name: p.name,
-        category: p.category,
-        metal: p.metal,
-        price: p.price ?? null,
-        images: [p.image, ...(p.more ?? [])],
-        position: i,
-        menuFeatured: covers.has(p.image),
-      })),
+      data: seedProducts.map((p, i) => {
+        const images = cloudinaryImages[p.code] ?? [p.image, ...(p.more ?? [])];
+        return {
+          code: p.code,
+          name: p.name,
+          category: p.category,
+          metal: p.metal,
+          price: p.price ?? null,
+          images,
+          position: i,
+          menuFeatured: covers.has(images[0]),
+        };
+      }),
     });
     console.log(`Added ${seedProducts.length} products.`);
   } else {

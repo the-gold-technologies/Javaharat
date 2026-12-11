@@ -73,3 +73,22 @@ model Activity {
 
   @@index([createdAt])
 }
+
+/// Customer enquiry submitted from the website contact form.
+model ContactEnquiry {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String   @default("")
+  email       String   @default("")
+  topic       String   @default("")
+  productCode String   @default("")
+  message     String   @default("")
+  /// new | read | replied
+  status      String   @default("new")
+  emailed     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}

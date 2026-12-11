@@ -287,7 +287,7 @@ export default function ProductTable({
                   <div className="flex flex-1 flex-col p-3">
                     <Link
                       href={`/admin/products/${p.id}`}
-                      className="hover:text-gold-deep truncate text-sm font-medium leading-snug"
+                      className="hover:text-gold-deep truncate text-sm leading-snug font-medium"
                     >
                       {p.name}
                     </Link>
@@ -379,7 +379,8 @@ export default function ProductTable({
           {/* Pagination & order note */}
           <div className="border-ink/8 flex flex-col items-center justify-between gap-3 border-t px-4 py-3 text-xs sm:flex-row">
             <p className="text-ink/55">
-              Showing {startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, shown.length)} of {shown.length}
+              Showing {startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, shown.length)} of{" "}
+              {shown.length}
               {filtered && " · Clear search and choose “All collections” to reorder."}
             </p>
             {totalPages > 1 && (
@@ -425,7 +426,7 @@ export default function ProductTable({
         ref={dialog}
         onClose={() => setConfirm(null)}
         onClick={(e) => e.target === e.currentTarget && closeConfirm()}
-        className="text-ink backdrop:bg-plum/60 backdrop:backdrop-blur-[2px] m-auto w-[min(28rem,92vw)] rounded-2xl bg-white p-0 shadow-2xl"
+        className="text-ink backdrop:bg-plum/60 m-auto w-[min(28rem,92vw)] rounded-2xl bg-white p-0 shadow-2xl backdrop:backdrop-blur-[2px]"
       >
         {confirm?.kind === "product" && (
           <form action={deleteProduct.bind(null, confirm.row.id)} className="p-6">
@@ -435,11 +436,7 @@ export default function ProductTable({
               photos deleted. This can’t be undone.
             </p>
             <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={closeConfirm}
-                className={`${ui.btn} ${ui.secondary}`}
-              >
+              <button type="button" onClick={closeConfirm} className={`${ui.btn} ${ui.secondary}`}>
                 Cancel
               </button>
               <button type="submit" className={`${ui.btn} ${ui.danger}`}>
@@ -483,11 +480,7 @@ export default function ProductTable({
               </p>
             )}
             <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={closeConfirm}
-                className={`${ui.btn} ${ui.secondary}`}
-              >
+              <button type="button" onClick={closeConfirm} className={`${ui.btn} ${ui.secondary}`}>
                 Cancel
               </button>
               <button

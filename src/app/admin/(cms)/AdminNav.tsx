@@ -10,6 +10,7 @@ import { Icons } from "../components/ui";
 const tabs = [
   { href: "/admin", label: "Dashboard", icon: Icons.dashboard },
   { href: "/admin/products", label: "Products", icon: Icons.products },
+  { href: "/admin/contacts", label: "Contacts", icon: Icons.mail },
   { href: "/admin/seo", label: "SEO", icon: Icons.seo },
 ];
 

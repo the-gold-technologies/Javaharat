@@ -20,11 +20,12 @@ const when = (d: Date) =>
 
 export default async function Dashboard() {
   await requireAdmin();
-  const [products, seoRows, activity, baseCategories] = await Promise.all([
+  const [products, seoRows, activity, baseCategories, newEnquiries] = await Promise.all([
     db.product.findMany({ orderBy: [{ position: "asc" }, { createdAt: "asc" }] }),
     db.pageSeo.findMany(),
     db.activity.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
     getCategories(),
+    db.contactEnquiry.count({ where: { status: "new" } }),
   ]);
 
   const seoByPage = new Map(seoRows.map((r) => [r.page, toPageSeo(r)]));
@@ -81,6 +82,14 @@ export default async function Dashboard() {
         description="The catalogue and search settings of the website at a glance."
         actions={
           <>
+            <Link href="/admin/contacts" className={`${ui.btn} ${ui.secondary}`}>
+              <Icons.mail className="size-4" /> Contacts
+              {newEnquiries > 0 && (
+                <span className="bg-plum text-ivory rounded-full px-1.5 py-0.5 text-[0.65rem] leading-none">
+                  {newEnquiries}
+                </span>
+              )}
+            </Link>
             <Link href="/admin/seo" className={`${ui.btn} ${ui.secondary}`}>
               <Icons.seo className="size-4" /> Edit SEO
             </Link>

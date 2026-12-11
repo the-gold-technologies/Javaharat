@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState, type FormEvent } from "react";
-import { categories, PHOTO } from "@/data/products";
+import { useId, useMemo, useState, type FormEvent } from "react";
+import { PHOTO } from "@/data/products";
 import { useCatalog } from "@/components/CatalogProvider";
 import { site, whatsappLink } from "@/data/site";
 import {
@@ -18,8 +18,6 @@ import {
 } from "@/components/icons";
 
 const tel = `tel:${site.phone.replace(/\s/g, "")}`;
-
-const topics = [...categories.map((c) => c.name), "Something else"];
 
 const socialIcons = {
   instagram: InstagramIcon,
@@ -38,12 +36,20 @@ const label = "text-ink/60 block text-[0.64rem] font-medium tracking-[0.26em] up
  */
 export default function ContactPanel() {
   const id = useId();
-  const { products } = useCatalog();
+  const { products, collections } = useCatalog();
+  const topics = useMemo(
+    () => [...collections.map((c) => c.name), "Something else"],
+    [collections],
+  );
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [topic, setTopic] = useState(topics[0]);
+  const [email, setEmail] = useState("");
+  const [topic, setTopic] = useState(() => collections[0]?.name ?? "Something else");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
 
   const match = products.find((p) => p.code.toLowerCase() === code.trim().toLowerCase());
 
@@ -53,6 +59,7 @@ export default function ContactPanel() {
       "",
       name.trim() ? `Name: ${name.trim()}` : null,
       phone.trim() ? `Phone: ${phone.trim()}` : null,
+      email.trim() ? `Email: ${email.trim()}` : null,
       `Interested in: ${topic}`,
       code.trim()
         ? `Product code: ${match ? `${match.code} (${match.name}, ${match.metal})` : code.trim()}`
@@ -63,14 +70,43 @@ export default function ContactPanel() {
       .filter((l) => l != null)
       .join("\n");
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    window.open(whatsappLink(compose()), "_blank", "noopener,noreferrer");
+    setError(null);
+    setSent(false);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          phone,
+          email,
+          topic,
+          productCode: code,
+          message,
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setError(json.error || "Could not send your enquiry. Please try again.");
+        return;
+      }
+      setSent(true);
+      setName("");
+      setPhone("");
+      setEmail("");
+      setCode("");
+      setMessage("");
+    } catch {
+      setError("Network error while sending your enquiry. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(
-    `Enquiry — ${topic}${match ? ` (${match.code})` : ""}`,
-  )}&body=${encodeURIComponent(compose())}`;
+  const whatsappHref = whatsappLink(compose());
 
   const methods = [
     {
@@ -187,7 +223,8 @@ export default function ContactPanel() {
             Tell us what you&apos;re <em className="text-gold-deep">looking for</em>
           </h2>
           <p className="text-ink/60 mt-2.5 max-w-lg text-sm leading-relaxed">
-            We&apos;ll format your note into a ready-to-send WhatsApp or email message.
+            Share your details below — our studio team will receive it by email and get back to
+            you shortly.
           </p>
 
           <div className="mt-7 grid gap-x-7 gap-y-5 sm:grid-cols-2">
@@ -216,6 +253,20 @@ export default function ContactPanel() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91"
+                className={field}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor={`${id}-email`} className={label}>
+                Email
+              </label>
+              <input
+                id={`${id}-email`}
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
                 className={field}
               />
             </div>
@@ -305,20 +356,38 @@ export default function ContactPanel() {
             />
           </div>
 
+          {error && (
+            <p role="alert" className="mt-4 text-sm font-medium text-red-700">
+              {error}
+            </p>
+          )}
+          {sent && (
+            <div
+              role="status"
+              className="border-gold/40 bg-sand/60 text-ink mt-4 rounded-xl border px-4 py-3 text-sm"
+            >
+              Thank you — your enquiry has been sent to our studio. We&apos;ll be in touch soon.
+            </div>
+          )}
+
           <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-7">
             <button
               type="submit"
-              className="group bg-plum text-ivory hover:bg-gold inline-flex cursor-pointer items-center gap-3 px-7 py-3.5 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300"
+              disabled={submitting}
+              className="group bg-plum text-ivory hover:bg-gold inline-flex cursor-pointer items-center gap-3 px-7 py-3.5 text-[0.72rem] font-medium tracking-[0.25em] uppercase transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <WhatsAppIcon className="size-4" />
-              Send on WhatsApp
+              <MailIcon className="size-4" />
+              {submitting ? "Sending…" : "Send enquiry"}
               <ArrowIcon className="ease-lux size-4 transition-transform duration-500 group-hover:translate-x-1" />
             </button>
             <a
-              href={mailto}
-              className="text-ink/70 hover:text-ink border-gold/60 hover:border-ink border-b pb-0.5 text-sm transition-colors"
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink/70 hover:text-ink border-gold/60 hover:border-ink inline-flex items-center gap-1.5 border-b pb-0.5 text-sm transition-colors"
             >
-              or send by email
+              <WhatsAppIcon className="size-3.5" />
+              or send on WhatsApp
             </a>
           </div>
         </form>

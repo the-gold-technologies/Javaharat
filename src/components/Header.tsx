@@ -227,47 +227,47 @@ export default function Header() {
                         })
                         .slice(0, 3)
                         .map((c, i) => (
-                        <li
-                          key={c.id}
-                          className="ease-lux transition-[opacity,transform] duration-700"
-                          style={{
-                            transitionDelay: mega ? `${60 + i * 70}ms` : "0ms",
-                            opacity: mega ? 1 : 0,
-                            transform: mega ? "none" : "translateY(10px)",
-                          }}
-                        >
-                          <ColLink
-                            href={colHref(c.id)}
-                            data-filter={c.id}
-                            onClick={closeAll}
-                            className="group/tile bg-sand relative block aspect-[5/4] overflow-hidden"
+                          <li
+                            key={c.id}
+                            className="ease-lux transition-[opacity,transform] duration-700"
+                            style={{
+                              transitionDelay: mega ? `${60 + i * 70}ms` : "0ms",
+                              opacity: mega ? 1 : 0,
+                              transform: mega ? "none" : "translateY(10px)",
+                            }}
                           >
-                            <Image
-                              src={c.cover}
-                              alt=""
-                              width={PHOTO.width}
-                              height={PHOTO.height}
-                              sizes="26rem"
-                              className="ease-lux absolute inset-0 size-full object-cover object-[50%_58%] transition-transform duration-[1.2s] group-hover/tile:scale-105"
-                            />
-                            <span
-                              aria-hidden="true"
-                              className="from-plum via-plum/45 absolute inset-0 bg-linear-to-t via-35% to-transparent to-70%"
-                            />
-                            <span className="text-ivory absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
-                              <span>
-                                <span className="font-display block text-[1.7rem] leading-tight">
-                                  {c.name}
+                            <ColLink
+                              href={colHref(c.id)}
+                              data-filter={c.id}
+                              onClick={closeAll}
+                              className="group/tile bg-sand relative block aspect-[5/4] overflow-hidden"
+                            >
+                              <Image
+                                src={c.cover}
+                                alt=""
+                                width={PHOTO.width}
+                                height={PHOTO.height}
+                                sizes="26rem"
+                                className="ease-lux absolute inset-0 size-full object-cover object-[50%_58%] transition-transform duration-[1.2s] group-hover/tile:scale-105"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="from-plum via-plum/45 absolute inset-0 bg-linear-to-t via-35% to-transparent to-70%"
+                              />
+                              <span className="text-ivory absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
+                                <span>
+                                  <span className="font-display block text-[1.7rem] leading-tight">
+                                    {c.name}
+                                  </span>
+                                  <span className="text-gold-soft mt-0.5 block text-[0.64rem] tracking-[0.22em] uppercase">
+                                    {c.count} pieces · {c.metal}
+                                  </span>
                                 </span>
-                                <span className="text-gold-soft mt-0.5 block text-[0.64rem] tracking-[0.22em] uppercase">
-                                  {c.count} pieces · {c.metal}
-                                </span>
+                                <ArrowIcon className="ease-lux mb-1 size-4 shrink-0 -translate-x-1 opacity-0 transition-all duration-500 group-hover/tile:translate-x-0 group-hover/tile:opacity-100" />
                               </span>
-                              <ArrowIcon className="ease-lux mb-1 size-4 shrink-0 -translate-x-1 opacity-0 transition-all duration-500 group-hover/tile:translate-x-0 group-hover/tile:opacity-100" />
-                            </span>
-                          </ColLink>
-                        </li>
-                      ))}
+                            </ColLink>
+                          </li>
+                        ))}
                     </ul>
                   </div>
                 </div>
