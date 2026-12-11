@@ -223,8 +223,8 @@ export default function ContactPanel() {
             Tell us what you&apos;re <em className="text-gold-deep">looking for</em>
           </h2>
           <p className="text-ink/60 mt-2.5 max-w-lg text-sm leading-relaxed">
-            Share your details below — our studio team will receive it by email and get back to
-            you shortly.
+            Share your details below — our studio team will receive it by email and get back to you
+            shortly.
           </p>
 
           <div className="mt-7 grid gap-x-7 gap-y-5 sm:grid-cols-2">

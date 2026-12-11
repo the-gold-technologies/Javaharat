@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { sendContactEmail } from "@/lib/mail";
 
-const str = (v: unknown, max: number) =>
-  typeof v === "string" ? v.trim().slice(0, max) : "";
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export async function POST(req: Request) {
   let body: Record<string, unknown>;

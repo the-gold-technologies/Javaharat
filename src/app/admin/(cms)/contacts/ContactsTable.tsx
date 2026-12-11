@@ -33,6 +33,20 @@ const statusLabel: Record<EnquiryStatus, string> = {
   replied: "Replied",
 };
 
+const formatDateParts = (iso: string) => {
+  const d = new Date(iso);
+  return {
+    date: new Intl.DateTimeFormat("en-IN", {
+      dateStyle: "medium",
+      timeZone: "Asia/Kolkata",
+    }).format(d),
+    time: new Intl.DateTimeFormat("en-IN", {
+      timeStyle: "short",
+      timeZone: "Asia/Kolkata",
+    }).format(d),
+  };
+};
+
 const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("en-IN", {
     dateStyle: "medium",
@@ -128,7 +142,7 @@ export default function ContactsTable({ initial }: { initial: EnquiryItem[] }) {
                 className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide capitalize transition-colors ${
                   active
                     ? "bg-plum text-ivory"
-                    : "bg-white text-ink/70 ring-1 ring-ink/10 hover:text-ink"
+                    : "text-ink/70 ring-ink/10 hover:text-ink bg-white ring-1"
                 }`}
               >
                 {tab} <span className="ml-1 opacity-65">{counts[tab]}</span>
@@ -177,81 +191,82 @@ export default function ContactsTable({ initial }: { initial: EnquiryItem[] }) {
                 </tr>
               </thead>
               <tbody className="divide-ink/8 divide-y">
-                {visible.map((item) => (
-                  <tr
-                    key={item.id}
-                    className={`transition-colors hover:bg-ivory/40 ${
-                      item.status === "new" ? "bg-amber-50/30" : ""
-                    }`}
-                  >
-                    <td className="px-4 py-3.5 align-top">
-                      <button
-                        type="button"
-                        onClick={() => openDetail(item)}
-                        className="text-ink cursor-pointer text-left font-medium hover:underline"
-                      >
-                        {item.name}
-                      </button>
-                      <div className="text-ink/55 mt-0.5 space-y-0.5 text-xs">
-                        {item.phone && <p>{item.phone}</p>}
-                        {item.email && <p className="truncate max-w-[14rem]">{item.email}</p>}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5 align-top">
-                      <p className="text-ink text-xs font-medium">{item.topic || "General"}</p>
-                      {item.productCode && (
-                        <span className="bg-sand text-ink mt-1 inline-block rounded px-1.5 py-0.5 font-mono text-[0.7rem]">
-                          {item.productCode}
-                        </span>
-                      )}
-                    </td>
-                    <td className="max-w-xs px-4 py-3.5 align-top">
-                      <button
-                        type="button"
-                        onClick={() => openDetail(item)}
-                        className="text-ink/75 line-clamp-2 cursor-pointer text-left text-xs leading-relaxed hover:text-ink"
-                      >
-                        {item.message || "—"}
-                      </button>
-                    </td>
-                    <td className="px-4 py-3.5 align-top">
-                      <div className="flex flex-col items-start gap-1">
-                        <Badge tone={statusTone[item.status]}>{statusLabel[item.status]}</Badge>
-                        <span className="text-ink/45 text-[0.68rem]">
-                          {item.emailed ? "Emailed" : "CMS only"}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="text-ink/55 px-4 py-3.5 align-top text-xs whitespace-nowrap">
-                      {formatDate(item.createdAt)}
-                    </td>
-                    <td className="px-4 py-3.5 align-top text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1">
-                        {item.status !== "replied" && (
-                          <button
-                            type="button"
-                            disabled={pending}
-                            onClick={() => changeStatus(item, "replied")}
-                            title="Mark as replied"
-                            aria-label="Mark as replied"
-                            className={ui.iconBtn}
-                          >
-                            <Icons.check className="size-4 text-emerald-700" />
-                          </button>
-                        )}
+                {visible.map((item) => {
+                  const received = formatDateParts(item.createdAt);
+                  return (
+                    <tr
+                      key={item.id}
+                      className={`hover:bg-ivory/40 transition-colors ${
+                        item.status === "new" ? "bg-amber-50/30" : ""
+                      }`}
+                    >
+                      <td className="px-4 py-4 align-top">
                         <button
                           type="button"
-                          onClick={() => setConfirmDelete(item)}
-                          title="Delete enquiry"
-                          aria-label="Delete enquiry"
-                          className={`${ui.iconBtn} hover:bg-red-50 hover:text-red-600`}
+                          onClick={() => openDetail(item)}
+                          className="text-ink cursor-pointer text-left font-medium hover:underline"
                         >
-                          <Icons.trash className="size-4" />
+                          {item.name}
                         </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                        <div className="text-ink/55 mt-1 space-y-0.5 text-xs">
+                          {item.phone && <p>{item.phone}</p>}
+                          {item.email && <p className="max-w-[14rem] truncate">{item.email}</p>}
+                        </div>
+                      </td>
+                      <td className="px-4 py-4 align-top whitespace-nowrap">
+                        <p className="text-ink text-xs font-medium">{item.topic || "General"}</p>
+                        {item.productCode && (
+                          <span className="bg-sand text-ink mt-1.5 inline-block rounded px-1.5 py-0.5 font-mono text-[0.7rem]">
+                            {item.productCode}
+                          </span>
+                        )}
+                      </td>
+                      <td className="max-w-[18rem] min-w-[13rem] px-4 py-4 align-top">
+                        <button
+                          type="button"
+                          onClick={() => openDetail(item)}
+                          className="text-ink/75 hover:text-ink line-clamp-3 cursor-pointer text-left text-xs leading-relaxed break-words"
+                        >
+                          {item.message || "—"}
+                        </button>
+                      </td>
+                      <td className="px-4 py-4 align-top whitespace-nowrap">
+                        <div className="flex flex-col items-start gap-1">
+                          <Badge tone={statusTone[item.status]}>{statusLabel[item.status]}</Badge>
+                          <span className="text-ink/45 text-[0.68rem]">
+                            {item.emailed ? "Emailed" : "CMS only"}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-4 align-top whitespace-nowrap">
+                        <p className="text-ink/75 text-xs font-medium">{received.date}</p>
+                        <p className="text-ink/45 mt-0.5 text-[0.7rem]">{received.time}</p>
+                      </td>
+                      <td className="px-4 py-4 text-right align-top whitespace-nowrap">
+                        <div className="inline-flex items-center gap-0.5">
+                          <button
+                            type="button"
+                            onClick={() => openDetail(item)}
+                            title="View details"
+                            aria-label="View details"
+                            className={ui.iconBtn}
+                          >
+                            <Icons.eye className="size-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDelete(item)}
+                            title="Delete enquiry"
+                            aria-label="Delete enquiry"
+                            className={`${ui.iconBtn} hover:bg-red-50 hover:text-red-600`}
+                          >
+                            <Icons.trash className="size-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -260,7 +275,7 @@ export default function ContactsTable({ initial }: { initial: EnquiryItem[] }) {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-2 text-xs text-ink/60">
+        <div className="text-ink/60 flex items-center justify-between pt-2 text-xs">
           <span>
             Page {safePage} of {totalPages} · {filtered.length} enquiries
           </span>
@@ -315,7 +330,7 @@ export default function ContactsTable({ initial }: { initial: EnquiryItem[] }) {
               </button>
             </div>
 
-            <dl className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-ivory/60 p-4 text-sm">
+            <dl className="bg-ivory/60 mt-5 grid grid-cols-2 gap-4 rounded-xl p-4 text-sm">
               <div>
                 <dt className={ui.label}>Phone</dt>
                 <dd className="mt-1">
@@ -348,11 +363,23 @@ export default function ContactsTable({ initial }: { initial: EnquiryItem[] }) {
                 <dt className={ui.label}>Product code</dt>
                 <dd className="mt-1 font-mono text-xs">{selected.productCode || "—"}</dd>
               </div>
+              <div>
+                <dt className={ui.label}>Email delivery</dt>
+                <dd className="mt-1">
+                  <Badge tone={selected.emailed ? "good" : "neutral"}>
+                    {selected.emailed ? "Sent to email" : "Saved to CMS only"}
+                  </Badge>
+                </dd>
+              </div>
+              <div>
+                <dt className={ui.label}>Enquiry ID</dt>
+                <dd className="text-ink/60 mt-1 truncate font-mono text-xs">{selected.id}</dd>
+              </div>
             </dl>
 
             <div className="mt-4">
               <p className={ui.label}>Message</p>
-              <p className="text-ink/85 mt-1.5 rounded-xl border border-ink/10 p-3.5 text-sm leading-relaxed whitespace-pre-wrap">
+              <p className="text-ink/85 border-ink/10 mt-1.5 rounded-xl border p-3.5 text-sm leading-relaxed whitespace-pre-wrap">
                 {selected.message || "(No message provided)"}
               </p>
             </div>
@@ -368,7 +395,7 @@ export default function ContactsTable({ initial }: { initial: EnquiryItem[] }) {
                     className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                       selected.status === s
                         ? "bg-plum text-ivory"
-                        : "border border-ink/15 text-ink/70 hover:text-ink"
+                        : "border-ink/15 text-ink/70 hover:text-ink border"
                     }`}
                   >
                     {statusLabel[s]}
@@ -386,7 +413,9 @@ export default function ContactsTable({ initial }: { initial: EnquiryItem[] }) {
                 )}
                 {selected.phone && (
                   <a
-                    href={whatsappLink(`Hello ${selected.name}, thank you for contacting Jvaharat.`)}
+                    href={whatsappLink(
+                      `Hello ${selected.name}, thank you for contacting Jvaharat.`,
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`${ui.btn} ${ui.primary} px-3.5 py-1.5 text-xs`}
@@ -424,11 +453,7 @@ export default function ContactsTable({ initial }: { initial: EnquiryItem[] }) {
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                onClick={confirmRemove}
-                className={`${ui.btn} ${ui.danger}`}
-              >
+              <button type="button" onClick={confirmRemove} className={`${ui.btn} ${ui.danger}`}>
                 Delete
               </button>
             </div>
