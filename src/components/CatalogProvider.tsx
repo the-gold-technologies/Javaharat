@@ -1,37 +1,39 @@
 "use client";
 
 import { createContext, use, useMemo, type ReactNode } from "react";
-import { seedProducts, withCounts, type Product } from "@/data/products";
+import { withCounts, type Category, type Product } from "@/data/products";
 
-const CatalogContext = createContext<Product[] | null>(null);
+const CatalogContext = createContext<{ products: Product[]; categories: Category[] } | null>(null);
 
-/** Hands the live product list (from the CMS) to the client components of a page. */
+/** Hands the live product list and collections (from the CMS) to the client components of a page. */
 export function CatalogProvider({
   products,
+  categories = [],
   children,
 }: {
   products: Product[];
+  categories?: Category[];
   children: ReactNode;
 }) {
-  return <CatalogContext value={products}>{children}</CatalogContext>;
+  const value = useMemo(() => ({ products, categories }), [products, categories]);
+  return <CatalogContext value={value}>{children}</CatalogContext>;
 }
 
-const seedByCode = new Map(seedProducts.map((p) => [p.code, p]));
-
 export function useCatalog() {
-  const products = use(CatalogContext);
-  if (!products) throw new Error("useCatalog must be used inside <CatalogProvider>");
+  const ctx = use(CatalogContext);
+  if (!ctx) throw new Error("useCatalog must be used inside <CatalogProvider>");
+  const { products, categories } = ctx;
   return useMemo(() => {
     const live = new Map(products.map((p) => [p.code, p]));
     return {
       products,
-      collections: withCounts(products),
+      collections: withCounts(products, categories),
       /**
-       * A piece featured by code in an editorial section. Falls back to the launch data if it
-       * was removed in the CMS, so the section keeps its designed photo.
+       * Returns the live product matching the code from the database, or falls back to the
+       * first live product if that specific code is not present.
        */
-      byCode: (code: string) => (live.get(code) ?? seedByCode.get(code))!,
+      byCode: (code: string) => (live.get(code) ?? products[0])!,
       find: (code: string) => live.get(code),
     };
-  }, [products]);
+  }, [products, categories]);
 }

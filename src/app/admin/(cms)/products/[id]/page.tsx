@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin";
+import { getCategories } from "@/lib/cms/content";
 import { db } from "@/lib/db";
 import { Icons, PageHeader } from "../../../components/ui";
 import ProductForm from "../ProductForm";
@@ -11,7 +12,10 @@ export const metadata: Metadata = { title: "Edit product" };
 export default async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
-  const p = await db.product.findUnique({ where: { id } });
+  const [p, categories] = await Promise.all([
+    db.product.findUnique({ where: { id } }),
+    getCategories(),
+  ]);
   if (!p) notFound();
 
   return (
@@ -30,6 +34,7 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
       <ProductForm
         key={p.updatedAt.toISOString()}
         id={p.id}
+        categories={categories}
         initial={{
           code: p.code,
           name: p.name,
@@ -37,6 +42,7 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
           metal: p.metal,
           price: p.price,
           images: p.images,
+          menuFeatured: p.menuFeatured,
         }}
       />
     </div>

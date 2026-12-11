@@ -1,11 +1,10 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Metadata } from "next";
-import type { CategoryId, Product } from "@/data/products";
+import type { Category, CategoryId, Product } from "@/data/products";
 import type { PageSeo as PageSeoRow, Product as ProductRow } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { defaultSeo } from "./defaults";
-import { pageInfo, pageKeys, type PageKey, type PageSeo } from "./types";
+import { emptySeo, pageInfo, pageKeys, type PageKey, type PageSeo } from "./types";
 
 /**
  * Read side of the CMS for the public site. Content lives in PostgreSQL (Prisma, see
@@ -22,6 +21,7 @@ export const toProduct = (r: ProductRow): Product => ({
   ...(r.price != null && { price: r.price }),
   image: r.images[0] ?? "",
   more: r.images.slice(1),
+  ...(r.menuFeatured && { menuFeatured: true }),
 });
 
 export const toPageSeo = (r: PageSeoRow): PageSeo => ({
@@ -43,14 +43,23 @@ export async function getProducts(): Promise<Product[]> {
   return rows.filter((r) => r.images.length > 0).map(toProduct);
 }
 
-/** SEO of every page; pages not yet in the database use their launch SEO. */
+/** Collections in display order, read from the database. */
+export async function getCategories(): Promise<Category[]> {
+  "use cache";
+  cacheTag(CMS_TAG);
+  cacheLife("max");
+  const rows = await db.category.findMany({ orderBy: [{ position: "asc" }, { createdAt: "asc" }] });
+  return rows.map((r) => ({ id: r.id, name: r.name, line: r.line, cover: r.cover }));
+}
+
+/** SEO of every page from the database; pages not yet saved default to empty fields. */
 export async function getAllSeo(): Promise<Record<PageKey, PageSeo>> {
   "use cache";
   cacheTag(CMS_TAG);
   cacheLife("max");
   const rows = await db.pageSeo.findMany();
   const byPage = new Map(rows.map((r) => [r.page, toPageSeo(r)]));
-  return Object.fromEntries(pageKeys.map((k) => [k, byPage.get(k) ?? defaultSeo[k]])) as Record<
+  return Object.fromEntries(pageKeys.map((k) => [k, byPage.get(k) ?? emptySeo])) as Record<
     PageKey,
     PageSeo
   >;

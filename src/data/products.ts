@@ -14,8 +14,10 @@ export type Product = {
   price?: number;
   /** Main photo: a path inside /public, or a Cloudinary URL for photos uploaded in the CMS. */
   image: string;
-  /** Extra shots of the same piece (max 2 — 3 photos in all), same kinds of paths as `image`. */
+  /** Extra shots of the same piece (max 4 — 5 photos in all), same kinds of paths as `image`. */
   more?: string[];
+  /** Chosen in the CMS as the cover photo for its collection in the header dropdown. */
+  menuFeatured?: boolean;
 };
 
 /** Seed entry: `photo` and `more` are the original Drive file names (kept for reference). */
@@ -235,15 +237,20 @@ export const slugifyCategory = (label: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-export const categoryName = (id: CategoryId) =>
-  categories.find((c) => c.id === id)?.name ??
-  id.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+export const categoryName = (id: CategoryId) => {
+  if (!id) return "No collection";
+  return (
+    categories.find((c) => c.id === id)?.name ??
+    id.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase())
+  );
+};
 
 /** Base collections plus any custom collections present in `products`. */
 export const allCategories = (
   items: { category: string; image?: string; images?: string[] }[],
+  base: Category[] = categories,
 ): Category[] => {
-  const known = new Set(categories.map((c) => c.id));
+  const known = new Set(base.map((c) => c.id));
   const extra: Category[] = [];
   for (const item of items) {
     if (!item.category || known.has(item.category)) continue;
@@ -255,16 +262,21 @@ export const allCategories = (
       cover: item.image ?? item.images?.[0] ?? "",
     });
   }
-  return [...categories, ...extra];
+  return [...base, ...extra];
 };
 
 /** Collections with the count and metal of their pieces — used by menus and hero tiles. */
-export const withCounts = (products: Product[]): Collection[] =>
-  allCategories(products).map((c) => ({
-    ...c,
-    count: products.filter((p) => p.category === c.id).length,
-    metal: products.find((p) => p.category === c.id)?.metal ?? "",
-  }));
+export const withCounts = (products: Product[], base: Category[] = categories): Collection[] =>
+  allCategories(products, base).map((c) => {
+    const featured = products.find((p) => p.category === c.id && p.menuFeatured);
+    const first = products.find((p) => p.category === c.id);
+    return {
+      ...c,
+      cover: featured?.image ?? (c.cover || first?.image || ""),
+      count: products.filter((p) => p.category === c.id).length,
+      metal: first?.metal ?? "",
+    };
+  });
 
 /** Metals offered as suggestions in the CMS product form. */
 export const metalSuggestions = [

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { categories, formatPrice } from "@/data/products";
+import { allCategories, formatPrice } from "@/data/products";
 import { requireAdmin } from "@/lib/auth/admin";
-import { toPageSeo } from "@/lib/cms/content";
-import { defaultSeo } from "@/lib/cms/defaults";
+import { getCategories, toPageSeo } from "@/lib/cms/content";
+import { emptySeo, pageInfo, pageKeys } from "@/lib/cms/types";
 import { checkSeo } from "@/lib/cms/seo-check";
-import { pageInfo, pageKeys } from "@/lib/cms/types";
 import { db } from "@/lib/db";
 import { Badge, Icons, PageHeader, ui } from "../components/ui";
 
@@ -21,17 +20,18 @@ const when = (d: Date) =>
 
 export default async function Dashboard() {
   await requireAdmin();
-  const [products, seoRows, activity] = await Promise.all([
+  const [products, seoRows, activity, baseCategories] = await Promise.all([
     db.product.findMany({ orderBy: [{ position: "asc" }, { createdAt: "asc" }] }),
     db.pageSeo.findMany(),
     db.activity.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
+    getCategories(),
   ]);
 
   const seoByPage = new Map(seoRows.map((r) => [r.page, toPageSeo(r)]));
   const seo = pageKeys.map((k) => ({
     key: k,
     ...pageInfo[k],
-    check: checkSeo(seoByPage.get(k) ?? defaultSeo[k]),
+    check: checkSeo(seoByPage.get(k) ?? emptySeo),
   }));
   const seoOk = seo.filter((s) => s.check.status === "good").length;
   const seoScore = Math.round(seo.reduce((n, s) => n + s.check.score, 0) / seo.length);
@@ -40,16 +40,17 @@ export default async function Dashboard() {
   const onePhoto = products.filter((p) => p.images.length < 2);
   const photos = products.reduce((n, p) => n + p.images.length, 0);
   const latest = [...products].sort((a, b) => +b.updatedAt - +a.updatedAt).slice(0, 4);
+  const collections = allCategories(products, baseCategories);
   const maxCount = Math.max(
     1,
-    ...categories.map((c) => products.filter((p) => p.category === c.id).length),
+    ...collections.map((c) => products.filter((p) => p.category === c.id).length),
   );
 
   const stats = [
     {
       label: "Products",
       value: products.length,
-      note: `${categories.length} collections`,
+      note: `${collections.length} collections`,
       href: "/admin/products",
     },
     {
@@ -112,7 +113,7 @@ export default async function Dashboard() {
         <section className={`${ui.card} p-6 lg:col-span-7`}>
           <h2 className="font-display text-2xl">Collections</h2>
           <ul className="mt-5 space-y-4">
-            {categories.map((c) => {
+            {collections.map((c) => {
               const n = products.filter((p) => p.category === c.id).length;
               return (
                 <li key={c.id}>

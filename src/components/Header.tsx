@@ -214,7 +214,19 @@ export default function Header() {
                     </div>
 
                     <ul className="mt-5 grid grid-cols-3 gap-5">
-                      {collections.map((c, i) => (
+                      {[...collections]
+                        .filter((c) => c.count > 0)
+                        .sort((a, b) => {
+                          const aStar = products.some((p) => p.category === a.id && p.menuFeatured)
+                            ? 0
+                            : 1;
+                          const bStar = products.some((p) => p.category === b.id && p.menuFeatured)
+                            ? 0
+                            : 1;
+                          return aStar - bStar;
+                        })
+                        .slice(0, 3)
+                        .map((c, i) => (
                         <li
                           key={c.id}
                           className="ease-lux transition-[opacity,transform] duration-700"

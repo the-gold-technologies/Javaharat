@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/admin";
 import { toPageSeo } from "@/lib/cms/content";
-import { defaultSeo } from "@/lib/cms/defaults";
 import { checkSeo } from "@/lib/cms/seo-check";
-import { pageInfo, pageKeys } from "@/lib/cms/types";
+import { emptySeo, pageInfo, pageKeys } from "@/lib/cms/types";
 import { db } from "@/lib/db";
 import { Badge, PageHeader, ui } from "../../components/ui";
 
@@ -28,7 +27,7 @@ export default async function SeoList() {
       />
       <ul className="grid gap-4 md:grid-cols-2">
         {pageKeys.map((k) => {
-          const s = byPage.get(k)?.seo ?? defaultSeo[k];
+          const s = byPage.get(k)?.seo ?? emptySeo;
           const { score, status, notes } = checkSeo(s);
           const issues = notes.filter((n) => n.level !== "good");
           return (

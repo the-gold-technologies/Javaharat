@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { savePageSeo, type FormState } from "../../../actions";
 import ImageUpload from "../../../components/ImageUpload";
+import { useToast } from "../../../components/Toast";
 import { Badge, Field, Icons, ui } from "../../../components/ui";
 import { DESCRIPTION_RANGE, TITLE_RANGE, checkSeo } from "@/lib/cms/seo-check";
 import type { PageKey, PageSeo } from "@/lib/cms/types";
@@ -33,14 +34,26 @@ export default function SeoForm({
     savePageSeo.bind(null, page),
     {},
   );
+  const toast = useToast();
   const [s, setS] = useState({ ...initial, keywords: initial.keywords.join(", ") });
   const set = (k: keyof typeof s) => (e: { target: { value: string } }) =>
     setS((x) => ({ ...x, [k]: e.target.value }));
   const err = state.errors ?? {};
   const a11y = (k: string) => ({
     "aria-invalid": !!err[k] || undefined,
-    "aria-describedby": err[k] ? `${k}-error` : undefined,
   });
+
+  useEffect(() => {
+    if (!state.at) return;
+    const fieldMsgs = Object.values(state.errors ?? {}).filter((m): m is string => Boolean(m));
+    if (fieldMsgs.length) {
+      fieldMsgs.forEach((m) => toast.error(m));
+    } else if (state.error) {
+      toast.error(state.error);
+    } else if (state.message) {
+      toast.success(state.message);
+    }
+  }, [state.at, state.error, state.errors, state.message, toast]);
 
   const keywords = s.keywords
     .split(/[,\n]/)
@@ -50,9 +63,13 @@ export default function SeoForm({
   const host = siteUrl.replace(/^https?:\/\//, "");
 
   const formatSchema = () => {
+    if (!s.schema.trim()) return;
     try {
       setS((x) => ({ ...x, schema: JSON.stringify(JSON.parse(x.schema), null, 2) }));
-    } catch {}
+      toast.success("JSON-LD formatted.");
+    } catch (e) {
+      toast.error(`Invalid JSON: ${(e as Error).message}`);
+    }
   };
 
   return (
@@ -66,7 +83,6 @@ export default function SeoForm({
             label="Meta title"
             htmlFor="title"
             hint="Shown as the blue link on Google and in the browser tab. 30–60 characters is ideal."
-            error={err.title}
             counter={<Counter n={s.title.trim().length} range={TITLE_RANGE} />}
           >
             <input
@@ -74,6 +90,7 @@ export default function SeoForm({
               name="title"
               value={s.title}
               onChange={set("title")}
+              placeholder="e.g. Jvaharat | 14K Rose Gold & 22K Gold Jewellery"
               className={ui.input}
               {...a11y("title")}
             />
@@ -82,7 +99,6 @@ export default function SeoForm({
             label="Meta description"
             htmlFor="description"
             hint="The summary under the link on Google. 70–160 characters is ideal."
-            error={err.description}
             counter={<Counter n={s.description.trim().length} range={DESCRIPTION_RANGE} />}
           >
             <textarea
@@ -91,6 +107,7 @@ export default function SeoForm({
               rows={3}
               value={s.description}
               onChange={set("description")}
+              placeholder="e.g. Explore 14K rose-gold cocktail rings and 22K yellow-gold heritage necklaces."
               className={`${ui.input} resize-y`}
               {...a11y("description")}
             />
@@ -99,7 +116,6 @@ export default function SeoForm({
             label="Target keywords"
             htmlFor="keywords"
             hint="Separate with commas, e.g. rose gold necklace Delhi, 22K gold necklace."
-            error={err.keywords}
           >
             <textarea
               id="keywords"
@@ -107,6 +123,7 @@ export default function SeoForm({
               rows={2}
               value={s.keywords}
               onChange={set("keywords")}
+              placeholder="e.g. rose gold necklace Delhi, 22K gold necklace, cocktail ring"
               className={`${ui.input} resize-y`}
               {...a11y("keywords")}
             />
@@ -125,7 +142,6 @@ export default function SeoForm({
               label="Canonical URL"
               htmlFor="canonical"
               hint={`Optional. Usually ${siteUrl}${path === "/" ? "" : path}`}
-              error={err.canonical}
             >
               <input
                 id="canonical"
@@ -173,7 +189,6 @@ export default function SeoForm({
             kind="og"
             invalid={!!err.ogImage}
           />
-          {err.ogImage && <p className={ui.error}>{err.ogImage}</p>}
         </section>
 
         <section className={`${ui.card} space-y-3 p-6`}>
@@ -204,7 +219,6 @@ export default function SeoForm({
                 .
               </>
             }
-            error={err.schema}
           >
             <textarea
               id="schema"
@@ -280,25 +294,6 @@ export default function SeoForm({
             </ul>
           </section>
 
-          {state.error && (
-            <p
-              role="alert"
-              className="flex items-start gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
-            >
-              <Icons.alert className="mt-0.5 size-4 shrink-0" />
-              {state.error}
-            </p>
-          )}
-          {state.message && !state.error && (
-            <p
-              role="status"
-              key={state.at}
-              className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-            >
-              <Icons.check className="size-4" />
-              {state.message}
-            </p>
-          )}
           <button
             type="submit"
             disabled={pending}

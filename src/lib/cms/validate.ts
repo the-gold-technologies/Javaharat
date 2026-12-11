@@ -19,6 +19,7 @@ export type ProductInput = {
   metal: string;
   price: number | null;
   images: string[];
+  menuFeatured: boolean;
 };
 
 export function parseProduct(f: FormData): Result<ProductInput> {
@@ -56,10 +57,20 @@ export function parseProduct(f: FormData): Result<ProductInput> {
     errors.images = "One of the photos is not from this site’s uploads.";
   else if (new Set(list).size !== list.length) errors.images = "The same photo is added twice.";
 
+  const menuFeatured = f.get("menuFeatured") === "on";
+
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
-    data: { code, name, category: category as CategoryId, metal, price, images: list },
+    data: {
+      code,
+      name,
+      category: category as CategoryId,
+      metal,
+      price,
+      images: list,
+      menuFeatured,
+    },
   };
 }
 

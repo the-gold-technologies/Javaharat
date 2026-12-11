@@ -24,3 +24,14 @@ export type PageSeo = {
   /** JSON-LD structured data as JSON text, kept as typed. Empty = none. */
   schema: string;
 };
+
+/** Empty SEO values when a page has not been saved in the database yet. */
+export const emptySeo: PageSeo = {
+  title: "",
+  description: "",
+  keywords: [],
+  canonical: "",
+  ogImage: "",
+  noIndex: false,
+  schema: "",
+};

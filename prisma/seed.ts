@@ -7,7 +7,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { seedProducts } from "../src/data/products";
+import { categories, seedProducts } from "../src/data/products";
 import { defaultSeo } from "../src/lib/cms/defaults";
 import { pageKeys } from "../src/lib/cms/types";
 
@@ -16,7 +16,23 @@ const db = new PrismaClient({
 });
 
 async function main() {
+  if ((await db.category.count()) === 0) {
+    await db.category.createMany({
+      data: categories.map((c, i) => ({
+        id: c.id,
+        name: c.name,
+        line: c.line,
+        cover: c.cover,
+        position: i,
+      })),
+    });
+    console.log(`Added ${categories.length} collections.`);
+  } else {
+    console.log("Collections already present — left as they are.");
+  }
+
   if ((await db.product.count()) === 0) {
+    const covers = new Set(categories.map((c) => c.cover));
     await db.product.createMany({
       data: seedProducts.map((p, i) => ({
         code: p.code,
@@ -26,6 +42,7 @@ async function main() {
         price: p.price ?? null,
         images: [p.image, ...(p.more ?? [])],
         position: i,
+        menuFeatured: covers.has(p.image),
       })),
     });
     console.log(`Added ${seedProducts.length} products.`);

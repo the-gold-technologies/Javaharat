@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { getProducts } from "@/lib/cms/content";
+import { getCategories, getProducts } from "@/lib/cms/content";
 import type { PageKey } from "@/lib/cms/types";
 import { CatalogProvider } from "./CatalogProvider";
 import PageSchema from "./PageSchema";
@@ -20,9 +20,9 @@ export default async function PageShell({
   page: PageKey;
   children: ReactNode;
 }) {
-  const products = await getProducts();
+  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   return (
-    <CatalogProvider products={products}>
+    <CatalogProvider products={products} categories={categories}>
       <PageSchema page={page} />
       <Header />
       <main>{children}</main>

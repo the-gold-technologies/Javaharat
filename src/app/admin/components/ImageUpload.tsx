@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Icons, kb, ui } from "./ui";
+import { useToast } from "./Toast";
+import { Icons, kb } from "./ui";
 
 type Kind = "product" | "og";
 type Upload = { id: number; name: string; progress: number; error?: string };
@@ -78,8 +79,8 @@ export default function ImageUpload({
   describedBy?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const toast = useToast();
   const [uploads, setUploads] = useState<Upload[]>([]);
-  const [saved, setSaved] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
   // Latest list, so parallel uploads each append to the current value.
   const current = useRef(value);
@@ -90,8 +91,19 @@ export default function ImageUpload({
   const room = max - value.length - uploads.filter((u) => !u.error).length;
 
   const addFiles = (files: FileList | File[]) => {
-    const list = [...files].filter((f) => f.type.startsWith("image/")).slice(0, Math.max(room, 0));
-    setSaved(null);
+    const raw = [...files];
+    const valid = raw.filter((f) => f.type.startsWith("image/"));
+    if (valid.length < raw.length) toast.error("Only JPG, PNG, or WebP images are supported.");
+    if (room <= 0 && valid.length > 0) {
+      toast.error(`You can upload up to ${max} photo${max === 1 ? "" : "s"}.`);
+      return;
+    }
+    const list = valid.slice(0, Math.max(room, 0));
+    if (valid.length > list.length) {
+      toast.info(
+        `Only ${list.length} more photo${list.length === 1 ? "" : "s"} can be added (max ${max}).`,
+      );
+    }
     list.forEach((file) => {
       const id = nextId++;
       setUploads((u) => [...u, { id, name: file.name, progress: 0 }]);
@@ -103,11 +115,12 @@ export default function ImageUpload({
           const next = [...current.current, r.url].slice(0, max);
           current.current = next;
           onChange(next);
-          setSaved(`${file.name}: ${kb(r.originalBytes)} → ${kb(r.bytes)} WebP`);
+          toast.success(`${file.name}: ${kb(r.originalBytes)} → ${kb(r.bytes)} WebP`);
         })
-        .catch((e: Error) =>
-          setUploads((u) => u.map((x) => (x.id === id ? { ...x, error: e.message } : x))),
-        );
+        .catch((e: Error) => {
+          setUploads((u) => u.filter((x) => x.id !== id));
+          toast.error(e.message || `Failed to upload ${file.name}.`);
+        });
     });
   };
 
@@ -249,13 +262,6 @@ export default function ImageUpload({
           e.target.value = "";
         }}
       />
-      <p aria-live="polite" className={`${ui.hint} min-h-4`}>
-        {saved && (
-          <span className="inline-flex items-center gap-1 text-emerald-700">
-            <Icons.check className="size-3.5" /> {saved}
-          </span>
-        )}
-      </p>
     </div>
   );
 }

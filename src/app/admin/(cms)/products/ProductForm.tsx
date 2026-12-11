@@ -2,11 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useState } from "react";
-import { categories, formatPrice, metalSuggestions } from "@/data/products";
+import { useActionState, useEffect, useState } from "react";
+import {
+  categoryName,
+  formatPrice,
+  metalSuggestions,
+  type Category,
+} from "@/data/products";
 import { saveProduct, type FormState } from "../../actions";
+import CustomSelect, { type SelectOption } from "../../components/CustomSelect";
 import ImageUpload from "../../components/ImageUpload";
-import { Field, Icons, ui } from "../../components/ui";
+import { useToast } from "../../components/Toast";
+import { Field, ui } from "../../components/ui";
 
 export type ProductValues = {
   code: string;
@@ -15,39 +22,63 @@ export type ProductValues = {
   metal: string;
   price: number | null;
   images: string[];
+  menuFeatured?: boolean;
 };
 
 const empty: ProductValues = {
   code: "",
   name: "",
-  category: categories[0].id,
+  category: "",
   metal: "",
   price: null,
   images: [],
+  menuFeatured: false,
 };
 
 export default function ProductForm({
   id,
   initial = empty,
+  categories = [],
 }: {
   id: string | null;
   initial?: ProductValues;
+  categories?: Category[];
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(
     saveProduct.bind(null, id),
     {},
   );
+  const toast = useToast();
   const [v, setV] = useState({
     ...initial,
     price: initial.price == null ? "" : String(initial.price),
+    menuFeatured: Boolean(initial.menuFeatured),
   });
   const [images, setImages] = useState(initial.images);
+
+  useEffect(() => {
+    if (!state.at) return;
+    const fieldMsgs = Object.values(state.errors ?? {}).filter((m): m is string => Boolean(m));
+    if (fieldMsgs.length) {
+      fieldMsgs.forEach((m) => toast.error(m));
+    } else if (state.error) {
+      toast.error(state.error);
+    }
+  }, [state.at, state.error, state.errors, toast]);
+
+  const collectionOptions: SelectOption[] = [
+    ...(!v.category ? [{ id: "", label: "Select a collection" }] : []),
+    ...categories.map((c) => ({ id: c.id, label: c.name })),
+    ...(initial.category && !categories.some((c) => c.id === initial.category)
+      ? [{ id: initial.category, label: categoryName(initial.category) }]
+      : []),
+  ];
+
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) =>
     setV((x) => ({ ...x, [k]: e.target.value }));
   const err = state.errors ?? {};
   const a11y = (k: string) => ({
     "aria-invalid": !!err[k] || undefined,
-    "aria-describedby": err[k] ? `${k}-error` : undefined,
   });
   const price = /^\d+$/.test(v.price.replace(/[,\s₹]/g, ""))
     ? Number(v.price.replace(/[,\s₹]/g, ""))
@@ -65,7 +96,6 @@ export default function ProductForm({
               label="Product code"
               htmlFor="code"
               hint="Shown on the site and in WhatsApp enquiries."
-              error={err.code}
             >
               <input
                 id="code"
@@ -80,7 +110,7 @@ export default function ProductForm({
                 {...a11y("code")}
               />
             </Field>
-            <Field label="Name" htmlFor="name" error={err.name}>
+            <Field label="Name" htmlFor="name">
               <input
                 id="name"
                 name="name"
@@ -92,23 +122,18 @@ export default function ProductForm({
                 {...a11y("name")}
               />
             </Field>
-            <Field label="Collection" htmlFor="category" error={err.category}>
-              <select
+            <Field label="Collection" htmlFor="category">
+              <CustomSelect
                 id="category"
                 name="category"
+                ariaLabel="Collection"
                 value={v.category}
-                onChange={set("category")}
-                className={ui.input}
-                {...a11y("category")}
-              >
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                options={collectionOptions}
+                onChange={(category) => setV((x) => ({ ...x, category }))}
+                invalid={!!err.category}
+              />
             </Field>
-            <Field label="Metal & purity" htmlFor="metal" error={err.metal}>
+            <Field label="Metal & purity" htmlFor="metal">
               <input
                 id="metal"
                 name="metal"
@@ -126,12 +151,7 @@ export default function ProductForm({
                 ))}
               </datalist>
             </Field>
-            <Field
-              label="Price (₹)"
-              htmlFor="price"
-              hint="Leave empty to show “Price on Request”."
-              error={err.price}
-            >
+            <Field label="Price (₹)" htmlFor="price" hint="Leave empty to show “Price on Request”.">
               <input
                 id="price"
                 name="price"
@@ -143,6 +163,24 @@ export default function ProductForm({
                 {...a11y("price")}
               />
             </Field>
+            <div className="sm:col-span-2">
+              <span className={ui.label}>Products hover dropdown</span>
+              <label className="border-ink/15 mt-2 flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-2.5">
+                <input
+                  type="checkbox"
+                  name="menuFeatured"
+                  checked={v.menuFeatured}
+                  onChange={(e) => setV((x) => ({ ...x, menuFeatured: e.target.checked }))}
+                  className="accent-plum mt-0.5 size-4"
+                />
+                <span className="text-sm">
+                  Show this piece as the collection cover on hover
+                  <span className="text-ink/50 block text-xs">
+                    Displayed in the 3-collection “Products” dropdown in the website header.
+                  </span>
+                </span>
+              </label>
+            </div>
           </div>
         </section>
 
@@ -150,26 +188,20 @@ export default function ProductForm({
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="font-display text-2xl">Photos</h2>
             <span className="text-ink/50 text-xs">
-              {images.length} / 3 · portrait 2:3 works best
+              {images.length} / 5 · portrait 2:3 works best
             </span>
           </div>
           <p className="text-ink/60 mt-1 mb-4 text-sm">
-            The first photo is the main one. Each upload is compressed and saved as a WebP of a few
-            hundred KB.
+            The first photo is the main one. Upload up to 5 photos; each is compressed and saved as
+            a WebP of a few hundred KB.
           </p>
           <ImageUpload
             value={images}
             onChange={setImages}
-            max={3}
+            max={5}
             kind="product"
             invalid={!!err.images}
-            describedBy={err.images ? "images-error" : undefined}
           />
-          {err.images && (
-            <p id="images-error" className={ui.error}>
-              {err.images}
-            </p>
-          )}
         </section>
       </div>
 
@@ -204,15 +236,6 @@ export default function ProductForm({
             </div>
           </section>
 
-          {state.error && (
-            <p
-              role="alert"
-              className="flex items-start gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
-            >
-              <Icons.alert className="mt-0.5 size-4 shrink-0" />
-              {state.error}
-            </p>
-          )}
           <div className="flex gap-2">
             <Link href="/admin/products" className={`${ui.btn} ${ui.secondary} flex-1`}>
               Cancel

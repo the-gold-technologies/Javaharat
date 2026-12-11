@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { gsap, Flip, ScrollTrigger } from "@/lib/gsap";
 import {
-  categories,
+  categoryName,
   formatPrice,
   productsHref,
   gallery,
@@ -19,29 +19,32 @@ import { ArrowIcon, CloseIcon, WhatsAppIcon } from "./icons";
 
 type Filter = "all" | CategoryId;
 
-const filters: { id: Filter; label: string }[] = [
-  { id: "all", label: "All" },
-  ...categories.map((c) => ({ id: c.id as Filter, label: c.name })),
-];
-
 const noSubscribe = () => () => {};
 const readUrlFilter = (): Filter | null => {
   const c = new URLSearchParams(window.location.search).get("c");
-  return filters.find((f) => f.id === c)?.id ?? null;
+  return c || null;
 };
 
 export default function Catalogue({ perCategory }: { perCategory?: number }) {
-  const { products } = useCatalog();
+  const { products, collections } = useCatalog();
+  const activeCollections = collections.filter((c) => c.count > 0);
+  const filters: { id: Filter; label: string }[] = [
+    { id: "all", label: "All" },
+    ...activeCollections.map((c) => ({ id: c.id as Filter, label: c.name })),
+  ];
   const items =
     perCategory != null
-      ? categories.flatMap((c) => products.filter((p) => p.category === c.id).slice(0, perCategory))
+      ? activeCollections.flatMap((c) =>
+          products.filter((p) => p.category === c.id).slice(0, perCategory),
+        )
       : products;
 
   // Links from other pages arrive as /products?c=<collection>#catalogue — read once from the
   // URL (null on the server, so the prerendered page shows everything), then the visitor's choice wins.
   const fromUrl = useSyncExternalStore(noSubscribe, readUrlFilter, () => null);
+  const validUrl = fromUrl && filters.some((f) => f.id === fromUrl) ? fromUrl : null;
   const [chosen, setFilter] = useState<Filter | null>(null);
-  const filter: Filter = chosen ?? fromUrl ?? "all";
+  const filter: Filter = chosen ?? validUrl ?? "all";
   const [active, setActive] = useState<Product | null>(null);
   const grid = useRef<HTMLUListElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
@@ -220,7 +223,7 @@ export default function Catalogue({ perCategory }: { perCategory?: number }) {
             >
               {filter === "all"
                 ? `View all ${products.length} pieces`
-                : `View all ${products.filter((p) => p.category === filter).length} ${categories.find((c) => c.id === filter)?.name ?? "pieces"}`}
+                : `View all ${products.filter((p) => p.category === filter).length} ${categoryName(filter)}`}
               <ArrowIcon className="ease-lux size-4 transition-transform duration-500 group-hover:translate-x-1" />
             </Link>
           </div>
@@ -255,9 +258,7 @@ export default function Catalogue({ perCategory }: { perCategory?: number }) {
                   >
                     <CloseIcon className="size-5" />
                   </button>
-                  <p className="eyebrow">
-                    {categories.find((c) => c.id === active.category)?.name}
-                  </p>
+                  <p className="eyebrow">{categoryName(active.category)}</p>
                   <h3 className="font-display mt-4 text-4xl leading-tight font-light md:text-5xl">
                     {active.name}
                   </h3>

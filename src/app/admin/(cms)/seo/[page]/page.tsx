@@ -3,8 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin";
 import { toPageSeo } from "@/lib/cms/content";
-import { defaultSeo } from "@/lib/cms/defaults";
-import { isPageKey, pageInfo } from "@/lib/cms/types";
+import { emptySeo, isPageKey, pageInfo } from "@/lib/cms/types";
 import { db } from "@/lib/db";
 import { Icons, PageHeader } from "../../../components/ui";
 import SeoForm from "./SeoForm";
@@ -48,7 +47,7 @@ export default async function EditSeo({ params }: { params: Promise<{ page: stri
         page={page}
         path={info.path}
         siteUrl={(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "")}
-        initial={row ? toPageSeo(row) : defaultSeo[page]}
+        initial={row ? toPageSeo(row) : emptySeo}
       />
     </div>
   );

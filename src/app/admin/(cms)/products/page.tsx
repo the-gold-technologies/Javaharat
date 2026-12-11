@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/admin";
+import { getCategories } from "@/lib/cms/content";
 import { db } from "@/lib/db";
 import { Icons, PageHeader, ui } from "../../components/ui";
 import ProductTable from "./ProductTable";
@@ -13,9 +14,10 @@ export default async function ProductsAdmin({
   searchParams: Promise<{ saved?: string; deleted?: string; c?: string }>;
 }) {
   await requireAdmin();
-  const [{ saved, deleted, c }, rows] = await Promise.all([
+  const [{ saved, deleted, c }, rows, categories] = await Promise.all([
     searchParams,
     db.product.findMany({ orderBy: [{ position: "asc" }, { createdAt: "asc" }] }),
+    getCategories(),
   ]);
   const products = rows.map((p) => ({
     id: p.id,
@@ -25,6 +27,7 @@ export default async function ProductsAdmin({
     metal: p.metal,
     price: p.price,
     images: p.images,
+    menuFeatured: p.menuFeatured,
   }));
 
   return (
@@ -48,7 +51,7 @@ export default async function ProductsAdmin({
           {saved ? `${saved} saved — it’s live on the website.` : `${deleted} deleted.`}
         </p>
       )}
-      <ProductTable products={products} initialCategory={c} />
+      <ProductTable products={products} categories={categories} initialCategory={c} />
     </div>
   );
 }
