@@ -3,13 +3,14 @@
 import { useActionState, useEffect, useState, type FormEvent } from "react";
 import { login, type FormState } from "../actions";
 import { useToast } from "../components/Toast";
-import { ui } from "../components/ui";
+import { Icons, ui } from "../components/ui";
 
 export default function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, {});
   const toast = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [invalid, setInvalid] = useState<{ email?: boolean; password?: boolean }>({});
 
   useEffect(() => {
@@ -66,20 +67,31 @@ export default function LoginForm({ next }: { next: string }) {
         <label htmlFor="password" className={ui.label}>
           Password
         </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          placeholder="Enter your password"
-          value={password}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            if (invalid.password) setInvalid((x) => ({ ...x, password: false }));
-          }}
-          aria-invalid={invalid.password || undefined}
-          className={ui.input}
-        />
+        <div className="relative">
+          <input
+            id="password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (invalid.password) setInvalid((x) => ({ ...x, password: false }));
+            }}
+            aria-invalid={invalid.password || undefined}
+            className={`${ui.input} pr-11`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            title={showPassword ? "Hide password" : "Show password"}
+            className="text-ink/45 hover:text-ink absolute top-1/2 right-2 mt-1 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full transition-colors"
+          >
+            {showPassword ? <Icons.eyeOff className="size-4" /> : <Icons.eye className="size-4" />}
+          </button>
+        </div>
       </div>
       <button type="submit" disabled={pending} className={`${ui.btn} ${ui.primary} w-full py-3`}>
         {pending ? "Signing in…" : "Sign in"}

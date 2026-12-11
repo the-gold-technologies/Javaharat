@@ -10,7 +10,7 @@ import { useCatalog } from "@/components/CatalogProvider";
 
 export default function ProductsHero() {
   const root = useRef<HTMLElement>(null);
-  const { products, collections, byCode } = useCatalog();
+  const { products, collections, byCode, heroTag: Heading } = useCatalog();
   const hero = byCode("DSET1967");
   const tone = "44 21 50"; // --color-plum (#2c1532)
 
@@ -114,14 +114,14 @@ export default function ProductsHero() {
             <span className="bg-gold-soft h-px w-6 sm:w-8" aria-hidden="true" />
             {products.length} pieces · {collections.length} collections
           </p>
-          <h1 className="font-display mt-3 text-[clamp(2.5rem,6.6vw,6.2rem)] leading-[0.92] font-light tracking-[-0.01em] md:mt-4">
+          <Heading className="font-display mt-3 text-[clamp(2.5rem,6.6vw,6.2rem)] leading-[0.92] font-light tracking-[-0.01em] md:mt-4">
             <span className="prh-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
               <span className="block">Rose gold</span>
             </span>
             <span className="prh-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
               <span className="text-gold-soft block italic">&amp; 22K gold</span>
             </span>
-          </h1>
+          </Heading>
           <p className="prh-fade text-ivory/80 mt-4 max-w-md text-[0.95rem] leading-relaxed md:mt-5 md:text-[1.02rem]">
             Pick a collection, open any piece for a closer look, and send us its code — we&apos;ll
             reply with price, weight and availability.

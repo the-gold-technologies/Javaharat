@@ -12,10 +12,11 @@ export const site = {
   tagline: "Fine Jewellery",
   established: "2007", // first store (Govind Gems and Jewellers, Dadri)
   founder: "Ankur Garg",
-  phone: "+91 00000 00000", // (required)
-  whatsapp: "910000000000", // (required) digits only, with country code
-  email: "hello@example.com",
-  address: "210 City Center, DB Gupta Road, Karol Bagh, New Delhi", // (required) TODO(client): PIN code
+  phone: "+91 98739 96120",
+  secondaryPhone: "+91 93500 02780",
+  whatsapp: "919873996120",
+  email: "govindam15@gmail.com",
+  address: "210, 219, 2nd Floor, City Center, DB Gupta Road, Karol Bagh, New Delhi - 110005",
   mapsUrl: "https://maps.google.com", // (required) Google Maps link
   /**
    * Exact store pin for the contact-page map. TODO(client): confirm from Google Maps

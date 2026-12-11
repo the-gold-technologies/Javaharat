@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import type { Category, CategoryId, Product } from "@/data/products";
 import type { PageSeo as PageSeoRow, Product as ProductRow } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { emptySeo, pageInfo, pageKeys, type PageKey, type PageSeo } from "./types";
+import { emptySeo, heroTags, pageInfo, pageKeys, type HeroTag, type PageKey, type PageSeo } from "./types";
 
 /**
  * Read side of the CMS for the public site. Content lives in PostgreSQL (Prisma, see
@@ -24,6 +24,9 @@ export const toProduct = (r: ProductRow): Product => ({
   ...(r.menuFeatured && { menuFeatured: true }),
 });
 
+const toHeroTag = (v: string): HeroTag =>
+  (heroTags as readonly string[]).includes(v) ? (v as HeroTag) : "h1";
+
 export const toPageSeo = (r: PageSeoRow): PageSeo => ({
   title: r.title,
   description: r.description,
@@ -32,6 +35,12 @@ export const toPageSeo = (r: PageSeoRow): PageSeo => ({
   ogImage: r.ogImage,
   noIndex: r.noIndex,
   schema: r.schema,
+  heroTag: toHeroTag(r.heroTag),
+  gaId: r.gaId,
+  gtmId: r.gtmId,
+  searchConsoleId: r.searchConsoleId,
+  headScripts: r.headScripts,
+  bodyScripts: r.bodyScripts,
 });
 
 /** The catalogue in display order. */
@@ -96,4 +105,37 @@ export async function pageMetadata(key: PageKey): Promise<Metadata> {
 export async function pageSchema(key: PageKey): Promise<string | null> {
   const s = (await getAllSeo())[key].schema.trim();
   return s ? JSON.stringify(JSON.parse(s)).replace(/</g, "\\u003c") : null;
+}
+
+export type ChangeFreq = "daily" | "weekly" | "monthly";
+
+export type CrawlConfig = {
+  sitemapEnabled: boolean;
+  includeProducts: boolean;
+  changeFreq: ChangeFreq;
+  priority: string;
+  sitemapCustomContent: string;
+  robotsTxt: string;
+};
+
+export function defaultRobotsTxt(siteUrl: string) {
+  const base = siteUrl.replace(/\/$/, "");
+  return `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${base}/sitemap.xml`;
+}
+
+export async function getCrawlConfig(): Promise<CrawlConfig> {
+  "use cache";
+  cacheTag(CMS_TAG);
+  cacheLife("max");
+  const row = await db.siteCrawlConfig.findUnique({ where: { id: "default" } });
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const freq = row?.changeFreq;
+  return {
+    sitemapEnabled: row?.sitemapEnabled ?? true,
+    includeProducts: row?.includeProducts ?? true,
+    changeFreq: freq === "daily" || freq === "monthly" ? freq : "weekly",
+    priority: row?.priority || "0.8",
+    sitemapCustomContent: row?.sitemapCustomContent ?? "",
+    robotsTxt: row?.robotsTxt.trim() ? row.robotsTxt : defaultRobotsTxt(siteUrl),
+  };
 }

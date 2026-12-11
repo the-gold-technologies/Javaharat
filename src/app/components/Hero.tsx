@@ -120,7 +120,7 @@ const DURATION = 9; // seconds per slide
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
-  const { byCode } = useCatalog();
+  const { byCode, heroTag: Heading } = useCatalog();
   const [index, setIndex] = useState(0);
   const prev = useRef(0);
   const timer = useRef<gsap.core.Tween | null>(null);
@@ -306,14 +306,14 @@ export default function Hero() {
                     {s.eyebrow}
                   </p>
                   {i === 0 ? (
-                    <h1 className="font-display mt-4 text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.92] font-light tracking-[-0.01em]">
+                    <Heading className="font-display mt-4 text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.92] font-light tracking-[-0.01em]">
                       <span className="slide-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
                         <span className="block">{s.lines[0]}</span>
                       </span>
                       <span className="slide-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
                         <span className="text-gold-soft block italic">{s.lines[1]}</span>
                       </span>
-                    </h1>
+                    </Heading>
                   ) : (
                     <h2 className="font-display mt-4 text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.92] font-light tracking-[-0.01em]">
                       <span className="slide-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">

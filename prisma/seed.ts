@@ -146,11 +146,30 @@ async function main() {
         ogImage: s.ogImage,
         noIndex: s.noIndex,
         schema: s.schema,
+        heroTag: s.heroTag,
+        gaId: s.gaId,
+        gtmId: s.gtmId,
+        searchConsoleId: s.searchConsoleId,
+        headScripts: s.headScripts,
+        bodyScripts: s.bodyScripts,
       };
     }),
     skipDuplicates: true,
   });
   console.log(`Added SEO for ${seo.count} page(s).`);
+
+  if ((await db.siteCrawlConfig.count()) === 0) {
+    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+    await db.siteCrawlConfig.create({
+      data: {
+        id: "default",
+        sitemapEnabled: true,
+        includeProducts: true,
+        robotsTxt: `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${siteUrl}/sitemap.xml`,
+      },
+    });
+    console.log("Added default Sitemap & Robots.txt config.");
+  }
 }
 
 main()

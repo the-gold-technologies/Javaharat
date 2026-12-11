@@ -1,6 +1,3 @@
-// Jvaharat CMS — content edited at /admin (products and page SEO).
-// After changing this file: `npm run db:migrate` (creates a migration and regenerates the client).
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,49 +7,40 @@ datasource db {
   provider = "postgresql"
 }
 
-/// A piece in the catalogue.
 model Product {
-  id        String   @id @default(cuid())
-  /// Code shown on the site and used in WhatsApp enquiries, e.g. "H-LR3445".
-  code      String   @unique
-  name      String
-  /// One of the collection ids in src/data/products.ts: rings | rose-necklaces | gold-necklaces.
-  category  String
-  /// e.g. "14K Rose Gold".
-  metal     String
-  /// Rupees; null shows "Price on Request".
-  price     Int?
-  /// 1–3 photos, main photo first: /public paths (launch photos) or Cloudinary WebP URLs.
-  images    String[]
-  /// Display order on the site (ascending).
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  category     String
+  metal        String
+  price        Int?
+  images       String[]
   position     Int      @default(0)
-  /// Chosen as the cover photo for its collection in the header's Products dropdown.
   menuFeatured Boolean  @default(false)
   createdAt    DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt    DateTime @updatedAt
 
   @@index([position])
 }
 
-/// Search and social metadata of one site page.
 model PageSeo {
-  /// home | products | about | contact
-  page        String   @id
-  /// Used as-is for <title> (no suffix is added).
-  title       String
-  description String   @default("")
-  keywords    String[]
-  /// Full URL or path; "" = none.
-  canonical   String   @default("")
-  /// Open Graph / social share image; "" = none.
-  ogImage     String   @default("")
-  noIndex     Boolean  @default(false)
-  /// JSON-LD structured data, kept exactly as typed (validated as JSON on save); "" = none.
-  schema      String   @default("")
-  updatedAt   DateTime @updatedAt
+  page            String   @id
+  title           String
+  description     String   @default("")
+  keywords        String[]
+  canonical       String   @default("")
+  ogImage         String   @default("")
+  noIndex         Boolean  @default(false)
+  schema          String   @default("")
+  heroTag         String   @default("h1")
+  gaId            String   @default("")
+  gtmId           String   @default("")
+  searchConsoleId String   @default("")
+  headScripts     String   @default("")
+  bodyScripts     String   @default("")
+  updatedAt       DateTime @updatedAt
 }
 
-/// A collection / category in the catalogue (editable in the CMS).
 model Category {
   id        String   @id
   name      String
@@ -65,7 +53,6 @@ model Category {
   @@index([position])
 }
 
-/// Change log shown on the CMS dashboard.
 model Activity {
   id        Int      @id @default(autoincrement())
   text      String
@@ -74,7 +61,6 @@ model Activity {
   @@index([createdAt])
 }
 
-/// Customer enquiry submitted from the website contact form.
 model ContactEnquiry {
   id          String   @id @default(cuid())
   name        String
@@ -83,7 +69,6 @@ model ContactEnquiry {
   topic       String   @default("")
   productCode String   @default("")
   message     String   @default("")
-  /// new | read | replied
   status      String   @default("new")
   emailed     Boolean  @default(false)
   createdAt   DateTime @default(now())
@@ -91,4 +76,15 @@ model ContactEnquiry {
 
   @@index([status, createdAt])
   @@index([createdAt])
+}
+
+model SiteCrawlConfig {
+  id                   String   @id @default("default")
+  sitemapEnabled       Boolean  @default(true)
+  includeProducts      Boolean  @default(true)
+  changeFreq           String   @default("weekly")
+  priority             String   @default("0.8")
+  sitemapCustomContent String   @default("")
+  robotsTxt            String   @default("")
+  updatedAt            DateTime @updatedAt
 }

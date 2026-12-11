@@ -7,9 +7,11 @@ import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { PHOTO } from "@/data/products";
 import { site } from "@/data/site";
 import { ArrowIcon } from "@/components/icons";
+import { useCatalog } from "@/components/CatalogProvider";
 import { img } from "./shared";
 
 export default function AboutHero() {
+  const { heroTag: Heading } = useCatalog();
   const root = useRef<HTMLElement>(null);
   const tone = "44 21 50"; // --color-plum (#2c1532)
 
@@ -107,7 +109,7 @@ export default function AboutHero() {
               <span className="bg-gold-soft h-px w-8" aria-hidden="true" />
               Est. {site.established} · {site.name} {site.byline.toLowerCase()}
             </p>
-            <h1 className="font-display mt-4 text-[clamp(2.6rem,5.8vw,5.4rem)] leading-[0.94] font-light tracking-[-0.01em]">
+            <Heading className="font-display mt-4 text-[clamp(2.6rem,5.8vw,5.4rem)] leading-[0.94] font-light tracking-[-0.01em]">
               <span className="ah-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
                 <span className="block sm:whitespace-nowrap">Built from passion,</span>
               </span>
@@ -116,7 +118,7 @@ export default function AboutHero() {
                   defined by purity
                 </span>
               </span>
-            </h1>
+            </Heading>
             <p className="ah-fade text-ivory/80 mt-4 max-w-md text-[1.02rem] leading-relaxed">
               From Karol Bagh, New Delhi, {site.name} {site.byline.toLowerCase()} brings
               IGI-certified, manufacturer-direct diamond jewellery straight to you.

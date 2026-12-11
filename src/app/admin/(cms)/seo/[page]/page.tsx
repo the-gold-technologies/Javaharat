@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { toPageSeo } from "@/lib/cms/content";
 import { emptySeo, isPageKey, pageInfo } from "@/lib/cms/types";
 import { db } from "@/lib/db";
-import { Icons, PageHeader } from "../../../components/ui";
+import { Icons, PageHeader, ui } from "../../../components/ui";
 import SeoForm from "./SeoForm";
 
 export const metadata: Metadata = { title: "Edit SEO" };
@@ -23,14 +23,14 @@ export default async function EditSeo({ params }: { params: Promise<{ page: stri
         href="/admin/seo"
         className="text-ink/55 hover:text-ink inline-flex items-center gap-1 text-sm"
       >
-        <Icons.left className="size-4" /> All pages
+        <Icons.left className="size-4" /> Back to Pages
       </Link>
       <PageHeader
         eyebrow="SEO"
-        title={`${info.label} page`}
+        title={page === "home" ? "Home & Global SEO" : `SEO: ${info.label}`}
         description={
           <>
-            Search and social settings for{" "}
+            Manage search engine visibility and metadata for{" "}
             <a
               href={info.path}
               target="_blank"
@@ -41,6 +41,11 @@ export default async function EditSeo({ params }: { params: Promise<{ page: stri
             </a>
             .
           </>
+        }
+        actions={
+          <button type="submit" form="seo-form" className={`${ui.btn} ${ui.primary} px-7`}>
+            Save changes
+          </button>
         }
       />
       <SeoForm

@@ -132,7 +132,7 @@ export default function ContactPanel() {
     {
       icon: PhoneIcon,
       title: "Phone",
-      value: site.phone,
+      value: `${site.phone} / ${site.secondaryPhone}`,
       href: tel,
     },
   ];

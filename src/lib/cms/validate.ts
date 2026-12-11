@@ -1,7 +1,7 @@
 import "server-only";
 import { slugifyCategory, type CategoryId } from "@/data/products";
 import { isOwnImageUrl } from "@/lib/cloudinary";
-import type { PageSeo } from "./types";
+import { heroTags, type HeroTag, type PageSeo } from "./types";
 
 export type FieldErrors = Partial<Record<string, string>>;
 type Result<T> = { ok: true; data: T } | { ok: false; errors: FieldErrors };
@@ -90,6 +90,15 @@ export function parseSeo(f: FormData): Result<PageSeo> {
   const ogImage = text(f, "ogImage");
   const noIndex = f.get("noIndex") === "on";
   const schemaRaw = text(f, "schema");
+  const heroTagRaw = text(f, "heroTag");
+  const heroTag: HeroTag = (heroTags as readonly string[]).includes(heroTagRaw)
+    ? (heroTagRaw as HeroTag)
+    : "h1";
+  const gaId = text(f, "gaId");
+  const gtmId = text(f, "gtmId");
+  const searchConsoleId = text(f, "searchConsoleId");
+  const headScripts = String(f.get("headScripts") ?? "").trim();
+  const bodyScripts = String(f.get("bodyScripts") ?? "").trim();
 
   if (!title) errors.title = "The meta title is required.";
   else if (title.length > 120) errors.title = "Keep the title under 120 characters (60 is ideal).";
@@ -114,6 +123,20 @@ export function parseSeo(f: FormData): Result<PageSeo> {
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
-    data: { title, description, keywords, canonical, ogImage, noIndex, schema: schemaRaw },
+    data: {
+      title,
+      description,
+      keywords,
+      canonical,
+      ogImage,
+      noIndex,
+      schema: schemaRaw,
+      heroTag,
+      gaId,
+      gtmId,
+      searchConsoleId,
+      headScripts,
+      bodyScripts,
+    },
   };
 }

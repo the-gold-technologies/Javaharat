@@ -11,12 +11,13 @@ const tabs = [
   { href: "/admin", label: "Dashboard", icon: Icons.dashboard },
   { href: "/admin/products", label: "Products", icon: Icons.products },
   { href: "/admin/contacts", label: "Contacts", icon: Icons.mail },
-  { href: "/admin/seo", label: "SEO", icon: Icons.seo },
 ];
 
 export default function AdminNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const seoSectionActive = pathname.startsWith("/admin/seo");
+  const [seoOpen, setSeoOpen] = useState(seoSectionActive);
   const active = (href: string) =>
     href === "/admin" ? pathname === href : pathname.startsWith(href);
 
@@ -67,6 +68,61 @@ export default function AdminNav() {
               </li>
             );
           })}
+
+          <li>
+            <button
+              type="button"
+              onClick={() => setSeoOpen((o) => !o)}
+              aria-expanded={seoOpen}
+              className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                seoSectionActive
+                  ? "bg-white/12 text-white shadow-[inset_3px_0_0_var(--color-gold-soft)]"
+                  : "text-ivory/65 hover:bg-white/6 hover:text-white"
+              }`}
+            >
+              <span className="flex items-center gap-3">
+                <Icons.seo className={`size-5 ${seoSectionActive ? "text-gold-soft" : ""}`} />
+                SEO
+              </span>
+              <Icons.down
+                className={`size-4 transition-transform duration-200 ${seoOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+
+            {seoOpen && (
+              <ul className="mt-1 space-y-1 pl-9">
+                <li>
+                  <Link
+                    href="/admin/seo"
+                    aria-current={pathname === "/admin/seo" ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                    className={`block rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+                      pathname === "/admin/seo" ||
+                      (pathname.startsWith("/admin/seo/") && !pathname.startsWith("/admin/seo/robots"))
+                        ? "bg-white/10 text-gold-soft"
+                        : "text-ivory/65 hover:bg-white/6 hover:text-white"
+                    }`}
+                  >
+                    Pages
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/admin/seo/robots"
+                    aria-current={pathname.startsWith("/admin/seo/robots") ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                    className={`block rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+                      pathname.startsWith("/admin/seo/robots")
+                        ? "bg-white/10 text-gold-soft"
+                        : "text-ivory/65 hover:bg-white/6 hover:text-white"
+                    }`}
+                  >
+                    Sitemap &amp; Robots.txt
+                  </Link>
+                </li>
+              </ul>
+            )}
+          </li>
         </ul>
 
         <div className="mt-6 space-y-1 border-t border-white/10 pt-4 lg:mt-auto">

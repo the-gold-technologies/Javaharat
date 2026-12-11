@@ -286,5 +286,5 @@ export async function savePageSeo(page: string, _: FormState, form: FormData): P
       at: Date.now(),
     };
   }
-  return { message: "SEO saved — it’s live on the site now.", at: Date.now() };
+  redirect(`/admin/seo?saved=${encodeURIComponent(pageInfo[page].label)}`);
 }

@@ -10,7 +10,8 @@ import { ArrowIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 
 export default function ContactHero() {
   const root = useRef<HTMLElement>(null);
-  const hero = useCatalog().byCode("HNS597");
+  const { byCode, heroTag: Heading } = useCatalog();
+  const hero = byCode("HNS597");
   const tone = "44 21 50"; // --color-plum (#2c1532)
 
   useGSAP(
@@ -107,14 +108,14 @@ export default function ContactHero() {
               <span className="bg-gold-soft h-px w-8" aria-hidden="true" />
               Visit {site.name}
             </p>
-            <h1 className="font-display mt-4 text-[clamp(2.8rem,6.6vw,6.2rem)] leading-[0.92] font-light tracking-[-0.01em]">
+            <Heading className="font-display mt-4 text-[clamp(2.8rem,6.6vw,6.2rem)] leading-[0.92] font-light tracking-[-0.01em]">
               <span className="ch-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
                 <span className="block">We&apos;d love to</span>
               </span>
               <span className="ch-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
                 <span className="text-gold-soft block italic">hear from you</span>
               </span>
-            </h1>
+            </Heading>
             <p className="ch-fade text-ivory/80 mt-5 max-w-md text-[1.02rem] leading-relaxed">
               Ask about a piece, check today&apos;s price, or plan a visit to try it on. Send us a
               product code and we&apos;ll take it from there.

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/admin";
 import { getCategories } from "@/lib/cms/content";
 import { db } from "@/lib/db";
+import FlashToast from "../../components/FlashToast";
 import { Icons, PageHeader, ui } from "../../components/ui";
 import ProductTable from "./ProductTable";
 
@@ -42,15 +43,16 @@ export default async function ProductsAdmin({
           </Link>
         }
       />
-      {(saved || deleted) && (
-        <p
-          role="status"
-          className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
-          <Icons.check className="size-4" />
-          {saved ? `${saved} saved — it’s live on the website.` : `${deleted} deleted.`}
-        </p>
-      )}
+      <FlashToast
+        message={
+          saved
+            ? `${saved} saved — it’s live on the website.`
+            : deleted
+              ? `${deleted} deleted.`
+              : null
+        }
+        clearUrl={c ? `/admin/products?c=${encodeURIComponent(c)}` : "/admin/products"}
+      />
       <ProductTable products={products} categories={categories} initialCategory={c} />
     </div>
   );
