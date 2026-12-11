@@ -16,7 +16,10 @@ const manrope = Manrope({
   subsets: ["latin"],
 });
 
+/** Page titles and descriptions come from the CMS (see lib/cms); these are only fallbacks. */
 export const metadata: Metadata = {
+  // Resolves relative canonical / Open Graph URLs. Set NEXT_PUBLIC_SITE_URL in production.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: {
     default: `${site.name} — ${site.tagline} | Rose Gold & 22K Gold Jewellery`,
     template: `%s | ${site.name} ${site.tagline}`,

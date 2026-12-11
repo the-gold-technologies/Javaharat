@@ -1,8 +1,10 @@
 import Image from "next/image";
-import { categories, products, PHOTO } from "@/data/products";
+import { categories, PHOTO } from "@/data/products";
+import { getProducts } from "@/lib/cms/content";
 import { ArrowIcon } from "@/components/icons";
 
-export default function Collections() {
+export default async function Collections() {
+  const products = await getProducts();
   return (
     <section
       id="collections"

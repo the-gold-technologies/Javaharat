@@ -5,13 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { site, nav, whatsappLink, enquiryText } from "@/data/site";
-import {
-  collectionsWithCounts as collections,
-  products,
-  PHOTO,
-  productsHref,
-  type CategoryId,
-} from "@/data/products";
+import { PHOTO, productsHref, type CategoryId } from "@/data/products";
+import { useCatalog } from "./CatalogProvider";
 import { ArrowIcon, WhatsAppIcon } from "./icons";
 
 const Chevron = ({ open, className = "" }: { open: boolean; className?: string }) => (
@@ -26,6 +21,7 @@ const Chevron = ({ open, className = "" }: { open: boolean; className?: string }
 
 export default function Header() {
   const pathname = usePathname();
+  const { products, collections } = useCatalog();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);

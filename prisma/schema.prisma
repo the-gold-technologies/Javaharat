@@ -1,0 +1,60 @@
+// Jvaharat CMS — content edited at /admin (products and page SEO).
+// After changing this file: `npm run db:migrate` (creates a migration and regenerates the client).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A piece in the catalogue.
+model Product {
+  id        String   @id @default(cuid())
+  /// Code shown on the site and used in WhatsApp enquiries, e.g. "H-LR3445".
+  code      String   @unique
+  name      String
+  /// One of the collection ids in src/data/products.ts: rings | rose-necklaces | gold-necklaces.
+  category  String
+  /// e.g. "14K Rose Gold".
+  metal     String
+  /// Rupees; null shows "Price on Request".
+  price     Int?
+  /// 1–3 photos, main photo first: /public paths (launch photos) or Cloudinary WebP URLs.
+  images    String[]
+  /// Display order on the site (ascending).
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([position])
+}
+
+/// Search and social metadata of one site page.
+model PageSeo {
+  /// home | products | about | contact
+  page        String   @id
+  /// Used as-is for <title> (no suffix is added).
+  title       String
+  description String   @default("")
+  keywords    String[]
+  /// Full URL or path; "" = none.
+  canonical   String   @default("")
+  /// Open Graph / social share image; "" = none.
+  ogImage     String   @default("")
+  noIndex     Boolean  @default(false)
+  /// JSON-LD structured data, kept exactly as typed (validated as JSON on save); "" = none.
+  schema      String   @default("")
+  updatedAt   DateTime @updatedAt
+}
+
+/// Change log shown on the CMS dashboard.
+model Activity {
+  id        Int      @id @default(autoincrement())
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

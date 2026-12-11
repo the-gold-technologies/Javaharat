@@ -3,17 +3,17 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
-import { products, PHOTO } from "@/data/products";
+import { PHOTO } from "@/data/products";
+import { useCatalog } from "@/components/CatalogProvider";
 import { whatsappLink, enquiryText } from "@/data/site";
 import { WhatsAppIcon } from "@/components/icons";
-
-const gold = products.filter((p) => p.category === "gold-necklaces");
 
 /**
  * 22K gold necklaces. On large screens the section pins and the row scrolls
  * horizontally with the page; on small screens it is a native swipe row.
  */
 export default function GoldShowcase() {
+  const gold = useCatalog().products.filter((p) => p.category === "gold-necklaces");
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
 

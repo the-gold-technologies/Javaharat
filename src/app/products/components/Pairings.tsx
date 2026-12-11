@@ -6,7 +6,8 @@ import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { PHOTO } from "@/data/products";
 import { whatsappLink } from "@/data/site";
 import { WhatsAppIcon } from "@/components/icons";
-import { byCode, codesMessage } from "./shared";
+import { codesMessage } from "./shared";
+import { useCatalog } from "@/components/CatalogProvider";
 
 const pairings = [
   {
@@ -27,6 +28,7 @@ const pairings = [
 ] as const;
 
 export default function Pairings() {
+  const { byCode } = useCatalog();
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -119,6 +121,7 @@ export default function Pairings() {
                     codesMessage(
                       [...pair.codes],
                       `I'd like to know about this pair (${pair.name}):`,
+                      byCode,
                     ),
                   )}
                   target="_blank"

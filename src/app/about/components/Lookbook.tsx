@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { products, PHOTO, productsHref } from "@/data/products";
+import { PHOTO, productsHref } from "@/data/products";
+import { useCatalog } from "@/components/CatalogProvider";
 import { ArrowIcon } from "@/components/icons";
 
 /** Editorial look names (styling titles, not product names). */
@@ -19,9 +20,8 @@ const looks: { code: string; look: string; focus?: string }[] = [
 ];
 
 export default function Lookbook() {
-  const pieces = looks
-    .map((l) => ({ ...l, p: products.find((x) => x.code === l.code)! }))
-    .filter((l) => l.p != null);
+  const { byCode } = useCatalog();
+  const pieces = looks.map((l) => ({ ...l, p: byCode(l.code) })).filter((l) => l.p != null);
   const n = pieces.length;
   const [active, setActive] = useState(0);
   const go = (i: number) => setActive((i + n) % n);

@@ -1,4 +1,4 @@
-export type CategoryId = "rings" | "rose-necklaces" | "gold-necklaces";
+export type CategoryId = string;
 
 /** All product photos in /public/products are 1066×1600 (2:3 portrait). */
 export const PHOTO = { width: 1066, height: 1600 } as const;
@@ -12,16 +12,14 @@ export type Product = {
   metal: string;
   /** Leave undefined to show "Price on Request" (as per the data sheet). */
   price?: number;
-  /** Path inside /public. */
+  /** Main photo: a path inside /public, or a Cloudinary URL for photos uploaded in the CMS. */
   image: string;
-  /** Original photo file name from the client's Drive folder. */
-  photo: string;
-  /**
-   * Extra shots of the same piece (Drive file names, max 2 — 3 photos in all). Each is saved in
-   * /public/products as `<code>-2.jpg`, `<code>-3.jpg`, … in this order.
-   */
+  /** Extra shots of the same piece (max 2 — 3 photos in all), same kinds of paths as `image`. */
   more?: string[];
 };
+
+/** Seed entry: `photo` and `more` are the original Drive file names (kept for reference). */
+type SeedProduct = Omit<Product, "more"> & { photo: string; more?: string[] };
 
 export type Category = {
   id: CategoryId;
@@ -31,13 +29,18 @@ export type Category = {
 };
 
 /**
+ * The pieces the site launched with. The live list is edited in the CMS (/admin) and read with
+ * `getContent()`; this list seeds it, and editorial sections fall back to it when a piece they
+ * feature is removed in the CMS (its photos stay in /public).
+ *
  * Source: "Jewellery Website — Data Collection Sheet" › Products tab.
  * Names are title-cased from the sheet ("COCTAIL" typo corrected).
  * The sheet lists one "Necklace" category; it is split here by metal so the
  * 14K rose-gold pieces and 22K yellow-gold pieces read as collections.
- * Photos are renamed to the product code (per the sheet's photo guideline).
+ * Photos are renamed to the product code (per the sheet's photo guideline); extra shots are
+ * saved as `<code>-2.jpg`, `<code>-3.jpg`, … in the order of `more`.
  */
-export const products: Product[] = [
+const seedSheet: SeedProduct[] = [
   {
     code: "H-LR3445",
     name: "Cocktail Dual Finger Ring",
@@ -172,11 +175,20 @@ export const products: Product[] = [
   },
 ];
 
+export const seedProducts: Product[] = seedSheet.map(
+  ({ code, name, category, metal, price, image, more }) => ({
+    code,
+    name,
+    category,
+    metal,
+    ...(price != null && { price }),
+    image,
+    ...(more && { more: more.map((_, i) => img(`${code}-${i + 2}`)) }),
+  }),
+);
+
 /** Every photo of a piece, main photo first — used by the card slider and quick view. */
-export const gallery = (p: Product) => [
-  p.image,
-  ...(p.more ?? []).map((_, i) => img(`${p.code}-${i + 2}`)),
-];
+export const gallery = (p: Product) => [p.image, ...(p.more ?? [])];
 
 export const categories: Category[] = [
   {
@@ -214,9 +226,50 @@ export const formatPrice = (p?: number) =>
 export const productsHref = (c?: CategoryId | "all") =>
   c && c !== "all" ? `/products?c=${c}#catalogue` : "/products#catalogue";
 
-/** Pieces with the count and metal of each collection — used by menus and hero tiles. */
-export const collectionsWithCounts = categories.map((c) => ({
-  ...c,
-  count: products.filter((p) => p.category === c.id).length,
-  metal: products.find((p) => p.category === c.id)?.metal ?? "",
-}));
+export type Collection = Category & { count: number; metal: string };
+
+export const slugifyCategory = (label: string) =>
+  label
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+export const categoryName = (id: CategoryId) =>
+  categories.find((c) => c.id === id)?.name ??
+  id.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+
+/** Base collections plus any custom collections present in `products`. */
+export const allCategories = (
+  items: { category: string; image?: string; images?: string[] }[],
+): Category[] => {
+  const known = new Set(categories.map((c) => c.id));
+  const extra: Category[] = [];
+  for (const item of items) {
+    if (!item.category || known.has(item.category)) continue;
+    known.add(item.category);
+    extra.push({
+      id: item.category,
+      name: categoryName(item.category),
+      line: "",
+      cover: item.image ?? item.images?.[0] ?? "",
+    });
+  }
+  return [...categories, ...extra];
+};
+
+/** Collections with the count and metal of their pieces — used by menus and hero tiles. */
+export const withCounts = (products: Product[]): Collection[] =>
+  allCategories(products).map((c) => ({
+    ...c,
+    count: products.filter((p) => p.category === c.id).length,
+    metal: products.find((p) => p.category === c.id)?.metal ?? "",
+  }));
+
+/** Metals offered as suggestions in the CMS product form. */
+export const metalSuggestions = [
+  "14K Rose Gold",
+  "18K Rose Gold",
+  "18K White Gold",
+  "22K Yellow Gold",
+];

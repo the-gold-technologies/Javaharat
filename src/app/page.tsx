@@ -1,4 +1,6 @@
-import Header from "@/components/Header";
+import type { Metadata } from "next";
+import PageShell from "@/components/PageShell";
+import { pageMetadata } from "@/lib/cms/content";
 import Hero from "./components/Hero";
 import Marquee from "./components/Marquee";
 import Collections from "./components/Collections";
@@ -8,28 +10,24 @@ import Catalogue from "@/components/Catalogue";
 import Care from "./components/Care";
 import Faq from "@/components/Faq";
 import Visit from "@/components/Visit";
-import Footer from "@/components/Footer";
-import ScrollEffects from "@/components/ScrollEffects";
-import SmoothScroll from "@/components/SmoothScroll";
+
+/** Title, description, etc. are edited in the CMS (SEO tab). */
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("home");
+}
 
 export default function Home() {
   return (
-    <>
-      <Header />
-      <main>
-        <Hero />
-        <Marquee />
-        <Collections />
-        <GoldShowcase />
-        <Story />
-        <Catalogue perCategory={2} />
-        <Care />
-        <Visit />
-        <Faq />
-      </main>
-      <Footer />
-      <SmoothScroll />
-      <ScrollEffects />
-    </>
+    <PageShell page="home">
+      <Hero />
+      <Marquee />
+      <Collections />
+      <GoldShowcase />
+      <Story />
+      <Catalogue perCategory={2} />
+      <Care />
+      <Visit />
+      <Faq />
+    </PageShell>
   );
 }

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { gsap, Flip, ScrollTrigger } from "@/lib/gsap";
 import {
-  products,
   categories,
   formatPrice,
   productsHref,
@@ -13,6 +12,7 @@ import {
   type Product,
 } from "@/data/products";
 import { CardPhotos, QuickViewGallery } from "./ProductPhotos";
+import { useCatalog } from "./CatalogProvider";
 import { whatsappLink, enquiryText } from "@/data/site";
 import { getLenis } from "@/lib/lenis";
 import { ArrowIcon, CloseIcon, WhatsAppIcon } from "./icons";
@@ -31,6 +31,7 @@ const readUrlFilter = (): Filter | null => {
 };
 
 export default function Catalogue({ perCategory }: { perCategory?: number }) {
+  const { products } = useCatalog();
   const items =
     perCategory != null
       ? categories.flatMap((c) => products.filter((p) => p.category === c.id).slice(0, perCategory))

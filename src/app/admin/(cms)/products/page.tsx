@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { requireAdmin } from "@/lib/auth/admin";
+import { db } from "@/lib/db";
+import { Icons, PageHeader, ui } from "../../components/ui";
+import ProductTable from "./ProductTable";
+
+export const metadata: Metadata = { title: "Products" };
+
+export default async function ProductsAdmin({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string; deleted?: string; c?: string }>;
+}) {
+  await requireAdmin();
+  const [{ saved, deleted, c }, rows] = await Promise.all([
+    searchParams,
+    db.product.findMany({ orderBy: [{ position: "asc" }, { createdAt: "asc" }] }),
+  ]);
+  const products = rows.map((p) => ({
+    id: p.id,
+    code: p.code,
+    name: p.name,
+    category: p.category,
+    metal: p.metal,
+    price: p.price,
+    images: p.images,
+  }));
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Catalogue"
+        title="Products"
+        description="Pieces appear on the website in this order. Changes go live as soon as you save."
+        actions={
+          <Link href="/admin/products/new" className={`${ui.btn} ${ui.primary}`}>
+            <Icons.plus className="size-4" /> Add product
+          </Link>
+        }
+      />
+      {(saved || deleted) && (
+        <p
+          role="status"
+          className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+        >
+          <Icons.check className="size-4" />
+          {saved ? `${saved} saved — it’s live on the website.` : `${deleted} deleted.`}
+        </p>
+      )}
+      <ProductTable products={products} initialCategory={c} />
+    </div>
+  );
+}

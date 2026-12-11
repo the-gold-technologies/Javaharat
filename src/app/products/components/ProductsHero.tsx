@@ -3,13 +3,14 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
-import { products, collectionsWithCounts, PHOTO } from "@/data/products";
+import { PHOTO } from "@/data/products";
 import { whatsappLink, enquiryText } from "@/data/site";
 import { ArrowIcon, WhatsAppIcon } from "@/components/icons";
-import { byCode } from "./shared";
+import { useCatalog } from "@/components/CatalogProvider";
 
 export default function ProductsHero() {
   const root = useRef<HTMLElement>(null);
+  const { products, collections, byCode } = useCatalog();
   const hero = byCode("DSET1967");
   const tone = "44 21 50"; // --color-plum (#2c1532)
 
@@ -111,7 +112,7 @@ export default function ProductsHero() {
         <div className="w-full max-w-xl">
           <p className="prh-fade text-gold-soft flex items-center gap-3 text-[0.68rem] font-medium tracking-[0.28em] uppercase sm:text-[0.7rem] sm:tracking-[0.32em]">
             <span className="bg-gold-soft h-px w-6 sm:w-8" aria-hidden="true" />
-            {products.length} pieces · {collectionsWithCounts.length} collections
+            {products.length} pieces · {collections.length} collections
           </p>
           <h1 className="font-display mt-3 text-[clamp(2.5rem,6.6vw,6.2rem)] leading-[0.92] font-light tracking-[-0.01em] md:mt-4">
             <span className="prh-line -mb-[0.14em] block overflow-hidden pb-[0.22em]">
@@ -145,7 +146,7 @@ export default function ProductsHero() {
             </a>
           </div>
           <div className="prh-fade mt-5 flex flex-wrap gap-2 md:mt-7">
-            {collectionsWithCounts.map((c) => (
+            {collections.map((c) => (
               <a
                 key={c.id}
                 href="#catalogue"

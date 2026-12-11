@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
-import { PHOTO, products, type CategoryId } from "@/data/products";
+import { PHOTO, type CategoryId } from "@/data/products";
+import { useCatalog } from "@/components/CatalogProvider";
 import { whatsappLink, enquiryText } from "@/data/site";
 import { ArrowIcon, WhatsAppIcon } from "@/components/icons";
 
@@ -119,6 +120,7 @@ const DURATION = 9; // seconds per slide
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
+  const { byCode } = useCatalog();
   const [index, setIndex] = useState(0);
   const prev = useRef(0);
   const timer = useRef<gsap.core.Tween | null>(null);
@@ -228,7 +230,7 @@ export default function Hero() {
     >
       <div data-hero className="absolute inset-0">
         {slides.map((s, i) => {
-          const p = s.code ? products.find((x) => x.code === s.code) : undefined;
+          const p = s.code ? byCode(s.code) : undefined;
           const src = s.image ?? p!.image;
           const alt = s.alt ?? `${p!.name} ${p!.code}, ${p!.metal}`;
           const active = i === index;

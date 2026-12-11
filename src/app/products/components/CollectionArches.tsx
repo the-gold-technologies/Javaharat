@@ -1,9 +1,11 @@
 import Image from "next/image";
 import { ArrowIcon } from "@/components/icons";
-import { collectionsWithCounts, PHOTO } from "@/data/products";
+import { withCounts, PHOTO } from "@/data/products";
+import { getProducts } from "@/lib/cms/content";
 
 /** Three arched collection tiles in the hero; they filter the catalogue below. */
-export default function CollectionArches() {
+export default async function CollectionArches() {
+  const collectionsWithCounts = withCounts(await getProducts());
   return (
     <ul className="grid grid-cols-3 items-end gap-3 sm:gap-5">
       {collectionsWithCounts.map((c, i) => (

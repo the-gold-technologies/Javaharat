@@ -5,7 +5,8 @@ import { useState } from "react";
 import { categories, PHOTO } from "@/data/products";
 import { whatsappLink } from "@/data/site";
 import { ArrowIcon, WhatsAppIcon } from "@/components/icons";
-import { byCode, codesMessage } from "./shared";
+import { codesMessage } from "./shared";
+import { useCatalog } from "@/components/CatalogProvider";
 
 /** Descriptions are what the photo shows, not specifications. */
 const signature = [
@@ -31,6 +32,7 @@ const ZOOM = 2.6;
 const LENS = 180; // px
 
 export default function UpClose() {
+  const { byCode } = useCatalog();
   const [active, setActive] = useState(0);
   const [lens, setLens] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const s = signature[active];
@@ -160,7 +162,9 @@ export default function UpClose() {
 
           <div data-reveal className="mt-10 flex flex-wrap gap-3">
             <a
-              href={whatsappLink(codesMessage([p.code], "I'd like to know about this piece:"))}
+              href={whatsappLink(
+                codesMessage([p.code], "I'd like to know about this piece:", byCode),
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="bg-plum text-ivory hover:bg-gold inline-flex items-center gap-3 px-6 py-4 text-[0.72rem] font-medium tracking-[0.22em] uppercase transition-colors duration-300"

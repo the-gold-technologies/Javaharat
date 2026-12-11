@@ -3,13 +3,14 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
-import { products, PHOTO } from "@/data/products";
+import { PHOTO } from "@/data/products";
+import { useCatalog } from "@/components/CatalogProvider";
 import { site, whatsappLink, enquiryText } from "@/data/site";
 import { ArrowIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 
 export default function ContactHero() {
   const root = useRef<HTMLElement>(null);
-  const hero = products.find((p) => p.code === "HNS597") ?? products[0];
+  const hero = useCatalog().byCode("HNS597");
   const tone = "44 21 50"; // --color-plum (#2c1532)
 
   useGSAP(

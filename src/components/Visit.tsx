@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
-import { PHOTO, products, formatPrice } from "@/data/products";
+import { PHOTO, formatPrice } from "@/data/products";
+import { useCatalog } from "./CatalogProvider";
 import { site } from "@/data/site";
 import { ArrowIcon, ClockIcon, MailIcon, PhoneIcon, PinIcon } from "./icons";
 
@@ -19,13 +20,12 @@ const fan = [
   { code: "DSET233", alt: "22K yellow-gold necklace", pos: "center" },
 ] as const;
 
-/** The centre photo's product — shown on the hanging price tag. */
-const tagged = products.find((p) => p.code === "DSET233")!;
-
 const tel = `tel:${site.phone.replace(/\s/g, "")}`;
 
 export default function Visit({ contactStrip = true }: { contactStrip?: boolean }) {
   const root = useRef<HTMLElement>(null);
+  /** The centre photo's product — shown on the hanging price tag. */
+  const tagged = useCatalog().byCode("DSET233");
 
   useGSAP(
     () => {

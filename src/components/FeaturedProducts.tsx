@@ -1,15 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { products, PHOTO, formatPrice, productsHref } from "@/data/products";
+import { PHOTO, formatPrice, productsHref } from "@/data/products";
+import { getProducts } from "@/lib/cms/content";
 import { ArrowIcon } from "./icons";
 
 /** One piece from each line, plus a second rose-gold necklace. */
-const picks = ["H-LR3445", "HNS597", "DSET1985", "H-NS344"]
-  .map((code) => products.find((p) => p.code === code))
-  .filter((p) => p != null);
+const pickCodes = ["H-LR3445", "HNS597", "DSET1985", "H-NS344"];
 
 /** Home-page teaser for the full catalogue on /products. */
-export default function FeaturedProducts() {
+export default async function FeaturedProducts() {
+  const products = await getProducts();
+  const picks = pickCodes
+    .map((code) => products.find((p) => p.code === code))
+    .filter((p) => p != null);
   return (
     <section className="bg-sand/60 py-24 md:py-32">
       <div className="mx-auto grid max-w-7xl gap-14 px-5 md:px-10 lg:grid-cols-12">

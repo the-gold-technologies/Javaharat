@@ -5,7 +5,8 @@ import { useRef, useState } from "react";
 import { PHOTO } from "@/data/products";
 import { site, whatsappLink } from "@/data/site";
 import { ArrowIcon, WhatsAppIcon } from "@/components/icons";
-import { byCode, codesMessage } from "./shared";
+import { codesMessage } from "./shared";
+import { useCatalog } from "@/components/CatalogProvider";
 
 const occasions = [
   {
@@ -35,6 +36,7 @@ const occasions = [
 ] as const;
 
 export default function Occasions() {
+  const { byCode } = useCatalog();
   const [active, setActive] = useState(0);
   // hover intent: sweeping the pointer across panels doesn't open each one on the way
   const timer = useRef<number | undefined>(undefined);
@@ -203,6 +205,7 @@ export default function Occasions() {
                         codesMessage(
                           [...o.codes],
                           `I'm looking for something for ${o.label.toLowerCase()}. I liked:`,
+                          byCode,
                         ),
                       )}
                       target="_blank"

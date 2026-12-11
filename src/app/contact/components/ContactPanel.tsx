@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useId, useState, type FormEvent } from "react";
-import { categories, products, PHOTO } from "@/data/products";
+import { categories, PHOTO } from "@/data/products";
+import { useCatalog } from "@/components/CatalogProvider";
 import { site, whatsappLink } from "@/data/site";
 import {
   ArrowIcon,
@@ -37,6 +38,7 @@ const label = "text-ink/60 block text-[0.64rem] font-medium tracking-[0.26em] up
  */
 export default function ContactPanel() {
   const id = useId();
+  const { products } = useCatalog();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [topic, setTopic] = useState(topics[0]);
